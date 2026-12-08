@@ -3,6 +3,15 @@
    ============================================================ */
 
 (() => {
+  // Crash-proof scoped localStorage wrapper (preserves all existing keys; falls back to memory in strict WebViews)
+  const localStorage = window.MochiStorage
+    ? {
+        getItem: (k) => window.MochiStorage.get(k),
+        setItem: (k, v) => window.MochiStorage.set(k, v),
+        removeItem: (k) => window.MochiStorage.remove(k),
+      }
+    : window.localStorage;
+
   const STORAGE_KEYS = {
     theme: 'mochi_pomo_theme',
     settings: 'mochi_pomo_settings',
@@ -715,15 +724,32 @@
   let audioCtx = null;
 
   function ensureAudioCtx() {
-    if (!audioCtx) {
-      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextCtor) audioCtx = new AudioContextCtor();
+    try {
+      if (!audioCtx) {
+        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextCtor) audioCtx = new AudioContextCtor();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch {
+      return null;
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {});
-    }
-    return audioCtx;
   }
+
+  // Safely unlock chime AudioContext on first mobile touch/tap
+  const unlockMainAudioOnGesture = () => {
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try {
+        audioCtx.resume().catch(() => {});
+      } catch {
+        // ignore
+      }
+    }
+  };
+  window.addEventListener('touchstart', unlockMainAudioOnGesture, { passive: true });
+  window.addEventListener('pointerdown', unlockMainAudioOnGesture, { passive: true });
 
   function playSoftClick(freq = 600) {
     if (!soundEnabled) return;
@@ -2878,15 +2904,19 @@
   }
 
   function initPwaSupport() {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker
-        .register('./sw.js', { scope: './' })
-        .then(() => {
-          if (pwaStatusBadge) pwaStatusBadge.textContent = '✓ Offline Ready';
-        })
-        .catch(() => {
-          if (pwaStatusBadge) pwaStatusBadge.textContent = 'Local Mode';
-        });
+    try {
+      if ('serviceWorker' in navigator && navigator.serviceWorker && typeof navigator.serviceWorker.register === 'function') {
+        navigator.serviceWorker
+          .register('./sw.js', { scope: './' })
+          .then(() => {
+            if (pwaStatusBadge) pwaStatusBadge.textContent = '✓ Offline Ready';
+          })
+          .catch(() => {
+            if (pwaStatusBadge) pwaStatusBadge.textContent = 'Local Mode';
+          });
+      }
+    } catch {
+      if (pwaStatusBadge) pwaStatusBadge.textContent = 'Local Mode';
     }
 
     window.addEventListener('beforeinstallprompt', (e) => {

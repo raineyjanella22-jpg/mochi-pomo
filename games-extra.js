@@ -20,16 +20,29 @@
 
   function getSfxCtx() {
     if (!isSoundOn()) return null;
-    if (!sfxCtx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      sfxCtx = new AudioCtx();
+    try {
+      if (!sfxCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        sfxCtx = new AudioCtx();
+      }
+      if (sfxCtx.state === 'suspended') {
+        sfxCtx.resume().catch(() => {});
+      }
+      return sfxCtx;
+    } catch {
+      return null;
     }
-    if (sfxCtx.state === 'suspended') {
-      sfxCtx.resume().catch(() => {});
-    }
-    return sfxCtx;
   }
+
+  // Resume arcade AudioContext on first mobile touch/tap
+  const unlockSfxOnGesture = () => {
+    if (sfxCtx && sfxCtx.state === 'suspended') {
+      try { sfxCtx.resume().catch(() => {}); } catch {}
+    }
+  };
+  window.addEventListener('touchstart', unlockSfxOnGesture, { passive: true });
+  window.addEventListener('pointerdown', unlockSfxOnGesture, { passive: true });
 
   function tone(freqStart, freqEnd, dur, type = 'sine', vol = 0.06, delay = 0) {
     const ctx = getSfxCtx();

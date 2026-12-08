@@ -10,22 +10,43 @@
 
   const FALLBACK_ZONES = [
     'UTC',
-    'Asia/Manila',
-    'Asia/Tokyo',
-    'Asia/Seoul',
-    'Asia/Singapore',
-    'Asia/Shanghai',
-    'Australia/Sydney',
+    'Pacific/Honolulu',
+    'America/Anchorage',
+    'America/Los_Angeles',
+    'America/Denver',
+    'America/Chicago',
+    'America/New_York',
+    'America/Toronto',
+    'America/Mexico_City',
+    'America/Sao_Paulo',
+    'America/Argentina/Buenos_Aires',
     'Europe/London',
+    'Europe/Dublin',
     'Europe/Paris',
     'Europe/Berlin',
+    'Europe/Madrid',
+    'Europe/Rome',
     'Europe/Monaco',
-    'America/New_York',
-    'America/Chicago',
-    'America/Denver',
-    'America/Los_Angeles',
-    'America/Sao_Paulo',
+    'Europe/Athens',
+    'Africa/Johannesburg',
+    'Asia/Dubai',
+    'Asia/Kolkata',
+    'Asia/Bangkok',
+    'Asia/Singapore',
+    'Asia/Manila',
+    'Asia/Shanghai',
+    'Asia/Hong_Kong',
+    'Asia/Taipei',
+    'Asia/Seoul',
+    'Asia/Tokyo',
+    'Australia/Sydney',
+    'Pacific/Auckland',
   ];
+
+  const storage = () => window.MochiStorage || {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  };
 
   const bridge = () => window.MochiBridge || {};
   const playPop = (freq) => bridge().playPop && bridge().playPop(freq);
@@ -66,14 +87,15 @@
     let zones = [];
     if (typeof Intl !== 'undefined' && typeof Intl.supportedValuesOf === 'function') {
       try {
-        zones = Intl.supportedValuesOf('timeZone');
+        const supported = Intl.supportedValuesOf('timeZone');
+        zones = Array.isArray(supported) && supported.length > 0 ? supported : [...FALLBACK_ZONES];
       } catch {
         zones = [...FALLBACK_ZONES];
       }
     } else {
       zones = [...FALLBACK_ZONES];
     }
-    const filtered = zones.filter((z) => z !== 'UTC');
+    const filtered = zones.filter((z) => z && z !== 'UTC');
     return ['UTC', ...filtered];
   }
 
@@ -100,7 +122,7 @@
   function loadState() {
     const validPos = ['bottom-right', 'bottom-left', 'top-right', 'hidden'];
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const raw = JSON.parse(storage().get(STORAGE_KEY) || '{}');
       const customZones = Array.isArray(raw.customZones)
         ? raw.customZones
             .filter((z) => z && typeof z.tz === 'string' && isValidTimeZone(z.tz))
@@ -143,7 +165,7 @@
   let isPopoverOpen = false;
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    storage().set(STORAGE_KEY, JSON.stringify(state));
   }
 
   // ============================================================
@@ -165,11 +187,26 @@
     if (state.showSeconds) timeOpts.second = '2-digit';
     if (timeZone) timeOpts.timeZone = timeZone;
 
-    const dateStr = state.showDate
-      ? new Intl.DateTimeFormat('en-US', dateOpts).format(now)
-      : '';
-    const timeStr = new Intl.DateTimeFormat('en-US', timeOpts).format(now);
-    return { dateStr, timeStr };
+    try {
+      const dateStr = state.showDate
+        ? new Intl.DateTimeFormat('en-US', dateOpts).format(now)
+        : '';
+      const timeStr = new Intl.DateTimeFormat('en-US', timeOpts).format(now);
+      return { dateStr, timeStr };
+    } catch {
+      // Ultra-safe fallback for older Android WebViews with limited ICU data
+      const pad = (n) => String(n).padStart(2, '0');
+      const isUtc = timeZone === 'UTC';
+      const h = isUtc ? now.getUTCHours() : now.getHours();
+      const m = isUtc ? now.getUTCMinutes() : now.getMinutes();
+      const s = isUtc ? now.getUTCSeconds() : now.getSeconds();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const mon = months[isUtc ? now.getUTCMonth() : now.getMonth()];
+      const day = isUtc ? now.getUTCDate() : now.getDate();
+      const dateStr = state.showDate ? `${mon} ${day}` : '';
+      const timeStr = state.showSeconds ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}`;
+      return { dateStr, timeStr };
+    }
   }
 
   function renderClockRows() {

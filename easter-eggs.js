@@ -83,7 +83,8 @@
   // ============================================================
   function loadState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const store = window.MochiStorage;
+      const raw = JSON.parse((store ? store.get(STORAGE_KEY) : localStorage.getItem(STORAGE_KEY)) || '{}');
       return {
         enabled: raw.enabled !== undefined ? Boolean(raw.enabled) : true,
         discoveries: raw.discoveries && typeof raw.discoveries === 'object' ? raw.discoveries : {},
@@ -97,7 +98,15 @@
   let state = loadState();
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (window.MochiStorage) {
+      window.MochiStorage.set(STORAGE_KEY, JSON.stringify(state));
+    } else {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {
+        // ignore restricted storage
+      }
+    }
   }
 
   function formatTime(iso) {

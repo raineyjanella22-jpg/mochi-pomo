@@ -168,9 +168,14 @@
     ];
   }
 
+  const store = () => window.MochiStorage || {
+    get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  };
+
   function loadCountdowns() {
     try {
-      const raw = localStorage.getItem(KEYS.countdowns);
+      const raw = store().get(KEYS.countdowns);
       if (raw === null) return createDefaultCountdowns();
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -180,12 +185,12 @@
   }
 
   function saveCountdowns() {
-    localStorage.setItem(KEYS.countdowns, JSON.stringify(countdowns));
+    store().set(KEYS.countdowns, JSON.stringify(countdowns));
   }
 
   function loadEvents() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(KEYS.events) || '[]');
+      const parsed = JSON.parse(store().get(KEYS.events) || '[]');
       return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
@@ -193,12 +198,12 @@
   }
 
   function saveEvents() {
-    localStorage.setItem(KEYS.events, JSON.stringify(calEvents));
+    store().set(KEYS.events, JSON.stringify(calEvents));
   }
 
   function loadBlocks() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(KEYS.blocks) || '{}');
+      const parsed = JSON.parse(store().get(KEYS.blocks) || '{}');
       return parsed && typeof parsed === 'object' ? parsed : {};
     } catch {
       return {};
@@ -206,12 +211,12 @@
   }
 
   function saveBlocks() {
-    localStorage.setItem(KEYS.blocks, JSON.stringify(timeBlocksByDate));
+    store().set(KEYS.blocks, JSON.stringify(timeBlocksByDate));
   }
 
   function loadScheduleHours() {
     try {
-      const raw = JSON.parse(localStorage.getItem(KEYS.hours) || '{}');
+      const raw = JSON.parse(store().get(KEYS.hours) || '{}');
       const startHour = Number.isInteger(raw.startHour) ? Math.min(22, Math.max(0, raw.startHour)) : 6;
       const endHour = Number.isInteger(raw.endHour) ? Math.min(23, Math.max(startHour + 1, raw.endHour)) : 23;
       return { startHour, endHour };
@@ -221,7 +226,7 @@
   }
 
   function saveScheduleHours() {
-    localStorage.setItem(KEYS.hours, JSON.stringify(scheduleHours));
+    store().set(KEYS.hours, JSON.stringify(scheduleHours));
   }
 
   let countdowns = loadCountdowns();

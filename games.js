@@ -195,7 +195,8 @@
 
   function loadScoresData() {
     try {
-      const raw = JSON.parse(localStorage.getItem(SCORES_KEY) || 'null');
+      const store = window.MochiStorage;
+      const raw = JSON.parse((store ? store.get(SCORES_KEY) : localStorage.getItem(SCORES_KEY)) || 'null');
       if (raw && raw.bests && Array.isArray(raw.history)) {
         return {
           bests: {
@@ -218,7 +219,15 @@
   let scoresData = loadScoresData();
 
   function saveScoresData() {
-    localStorage.setItem(SCORES_KEY, JSON.stringify(scoresData));
+    if (window.MochiStorage) {
+      window.MochiStorage.set(SCORES_KEY, JSON.stringify(scoresData));
+    } else {
+      try {
+        localStorage.setItem(SCORES_KEY, JSON.stringify(scoresData));
+      } catch {
+        // ignore restricted storage
+      }
+    }
   }
 
   function formatTimestamp(isoStr) {
@@ -742,11 +751,14 @@
     });
   });
 
-  // Touch swipe on Snake canvas
+  // Touch swipe on Snake canvas (prevents accidental page scroll on mobile)
   let snakeTouchStart = null;
   snakeCanvas.addEventListener('touchstart', (e) => {
     if (e.touches[0]) snakeTouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   }, { passive: true });
+  snakeCanvas.addEventListener('touchmove', (e) => {
+    if (snakeTouchStart) e.preventDefault();
+  }, { passive: false });
   snakeCanvas.addEventListener('touchend', (e) => {
     if (!snakeTouchStart || !e.changedTouches[0]) return;
     const dx = e.changedTouches[0].clientX - snakeTouchStart.x;
@@ -958,6 +970,9 @@
   grid2048El.addEventListener('touchstart', (e) => {
     if (e.touches[0]) touch2048Start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
   }, { passive: true });
+  grid2048El.addEventListener('touchmove', (e) => {
+    if (touch2048Start) e.preventDefault();
+  }, { passive: false });
   grid2048El.addEventListener('touchend', (e) => {
     if (!touch2048Start || !e.changedTouches[0]) return;
     const dx = e.changedTouches[0].clientX - touch2048Start.x;

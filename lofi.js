@@ -3,6 +3,37 @@
    100% Web Audio API (Zero external audio dependencies)
    ============================================================ */
 
+// Crash-proof localStorage helper with in-memory fallback for strict Android/iOS WebViews
+(() => {
+  const mem = Object.create(null);
+  window.MochiStorage = {
+    get(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch {
+        return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
+      }
+    },
+    set(key, val) {
+      const str = String(val);
+      mem[key] = str;
+      try {
+        window.localStorage.setItem(key, str);
+      } catch {
+        // Safely retained in memory when storage is blocked or full
+      }
+    },
+    remove(key) {
+      delete mem[key];
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Ignore restricted storage errors
+      }
+    },
+  };
+})();
+
 (() => {
   const TRACKS = {
     strawberry: {
@@ -139,7 +170,11 @@
     initContext() {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
-          this.ctx.resume().catch(() => {});
+          try {
+            this.ctx.resume().catch(() => {});
+          } catch {
+            // Ignore resume error
+          }
         }
         return this.ctx;
       }
@@ -147,7 +182,19 @@
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
 
-      this.ctx = new AudioCtx();
+      try {
+        this.ctx = new AudioCtx();
+      } catch {
+        return null;
+      }
+
+      if (this.ctx.state === 'suspended') {
+        try {
+          this.ctx.resume().catch(() => {});
+        } catch {
+          // Ignore suspended state before gesture
+        }
+      }
 
       // Gentle master glue compressor
       this.compressor = this.ctx.createDynamicsCompressor();
@@ -583,6 +630,13 @@
       if (this.playing) return true;
 
       this.playing = true;
+      if (ctx.state === 'suspended') {
+        try {
+          ctx.resume().catch(() => {});
+        } catch {
+          // Ignore resume errors
+        }
+      }
       this.nextStepTime = ctx.currentTime + 0.06;
 
       // Smooth fade-in (respects global mute!)
@@ -722,4 +776,18 @@
   }
 
   window.MochiLofi = new CozyLofiEngine();
+
+  // Resume Lo-Fi AudioContext cleanly on the first mobile touch/tap gesture
+  const unlockLofiAudio = () => {
+    const ctx = window.MochiLofi && window.MochiLofi.ctx;
+    if (ctx && ctx.state === 'suspended') {
+      try {
+        ctx.resume().catch(() => {});
+      } catch {
+        // ignore
+      }
+    }
+  };
+  window.addEventListener('touchstart', unlockLofiAudio, { passive: true });
+  window.addEventListener('pointerdown', unlockLofiAudio, { passive: true });
 })();

@@ -2,7 +2,7 @@
    Mochi Pomo — Offline PWA Service Worker
    ============================================================ */
 
-const CACHE_NAME = 'mochi-pomo-v10';
+const CACHE_NAME = 'mochi-pomo-v11';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -53,6 +53,23 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Explicit network-first strategy for HTML navigation requests so smartphones
+  // and installed PWAs always pick up fresh releases cleanly when online.
+  if (event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./index.html')))
     );
     return;
   }
