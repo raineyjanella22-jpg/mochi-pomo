@@ -17,7 +17,7 @@ const SITE_CONFIG = {
   qrCaption: 'Scan to tip an iced coffee 🧊☕',
 
   // Paste your feedback form URL, GitHub Issues URL, or mailto: address here
-  feedbackUrl: 'https://forms.gle/mochi-pomo-feedback',
+  feedbackUrl: 'https://github.com/raineyjanella22-jpg/mochi-pomo/issues',
 
   // Optional tasteful single-line Cozy Sponsor / Indie Pick banner (completely hidden when enabled: false)
   sponsor: {

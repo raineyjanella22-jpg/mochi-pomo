@@ -39,7 +39,7 @@
       id: 'mochi_rain',
       icon: '👑',
       title: 'Secret Keyword Rain',
-      riddle: '??? Whisper the magic five-letter pastry name on your keyboard (outside any text box).',
+      riddle: '??? Whisper the magic five-letter pastry name on your keyboard (or tap the 🍓 badge 5 times).',
       foundDesc: 'Summoned pastel mochi confetti rain & unlocked the Golden Mystery Crown!',
     },
   ];
@@ -443,6 +443,25 @@
       }
     }
   });
+
+  // Mobile/iPad-friendly fallback: tap the 🍓 brand badge 5 times within 3 seconds
+  const brandBadgeEl = document.querySelector('.brand-badge');
+  let badgeTapTimestamps = [];
+  if (brandBadgeEl) {
+    brandBadgeEl.style.cursor = 'pointer';
+    brandBadgeEl.style.userSelect = 'none';
+    brandBadgeEl.addEventListener('click', () => {
+      if (!state.enabled || isZenActive()) return;
+      if (bridge().isAnyModalOpen && bridge().isAnyModalOpen()) return;
+      const now = Date.now();
+      badgeTapTimestamps.push(now);
+      badgeTapTimestamps = badgeTapTimestamps.filter((t) => now - t <= 3000);
+      if (badgeTapTimestamps.length >= 5) {
+        badgeTapTimestamps = [];
+        triggerSecretMochiRain();
+      }
+    });
+  }
 
   function triggerSecretMochiRain() {
     const firstCrownUnlock = !state.crownUnlocked;
