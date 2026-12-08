@@ -46,13 +46,23 @@
 
   const HOLIDAY_STYLE_QUIPS = {
     plain: 'Classic plain mochi — cozy & timeless! 🍓',
-    santa: 'Ho ho ho! Ready for festive sprints! 🎅✨',
+    santa: 'Ho ho ho! Festive villain energy engaged! 🎅✨',
     reindeer: 'Rudolph-mochi reporting for cozy duty! 🦌🔴',
     scarf: 'Bundled up snug in my knit scarf! 🧣☕',
     holly: 'Decked out with holly & winter ribbon! 🎀🌿',
     earmuffs: 'Toasty ears, zero distractions! 🎧❄️',
+    speedster: 'Purple Sector goggles on — fastest lap mode! 🏎️💜',
     crown: 'All hail the Golden Mystery Monarch! 👑✨',
   };
+
+  const MASCOT_SPRITES = {
+    base: './assets/mochi-base.png',
+    holidayVillain: './assets/mochi-holiday-villain.png',
+    goldenCrown: './assets/mochi-golden-crown.png',
+    purpleSpeedster: './assets/mochi-purple-speedster.png',
+  };
+
+  const CALICO_CAT_SPRITE = './assets/cat-tuna-tin.png';
 
   const ROULETTE_SLICES = [
     { emoji: '🏃', short: 'Step Sprint', text: '5-minute indoor step sprint!', color: '#ffb3c6' },
@@ -473,7 +483,16 @@
 
   const mascotStage = document.getElementById('mascotStage');
   const mascotBubble = document.getElementById('mascotBubble');
+  const mascotSpriteWrap = document.getElementById('mascotSpriteWrap');
+  const mascotSpriteImg = document.getElementById('mascotSpriteImg');
   const mascotSvg = document.querySelector('.mascot-svg');
+  let mascotSpriteFailed = false;
+  if (mascotSpriteImg) {
+    mascotSpriteImg.addEventListener('error', () => {
+      mascotSpriteFailed = true;
+      syncMascotVisual();
+    });
+  }
   const mascotStyleBtn = document.getElementById('mascotStyleBtn');
   const holidayStyleDrawer = document.getElementById('holidayStyleDrawer');
   const closeHolidayStyleBtn = document.getElementById('closeHolidayStyleBtn');
@@ -2073,6 +2092,7 @@
     }
 
     syncTelemetryUI();
+    syncMascotVisual();
     if (persist) localStorage.setItem(STORAGE_KEYS.vibe, currentVibe);
     if (playClick) {
       playSoftClick(isPurple ? 820 : isHoliday ? 740 : 600);
@@ -2119,17 +2139,48 @@
   }
 
   function loadHolidayStyle() {
-    const valid = ['plain', 'santa', 'reindeer', 'scarf', 'holly', 'earmuffs', 'crown'];
+    const valid = ['plain', 'santa', 'reindeer', 'scarf', 'holly', 'earmuffs', 'speedster', 'crown'];
     const saved = localStorage.getItem(STORAGE_KEYS.holidayStyle);
     return valid.includes(saved) ? saved : 'plain';
   }
 
+  function resolveMascotSprite() {
+    if (mascotSpriteFailed) return null;
+    if (holidayStyle === 'crown') return MASCOT_SPRITES.goldenCrown;
+    if (['ribbon', 'sailor', 'stargazer'].includes(wardrobeState.equipped)) return null;
+    if (['reindeer', 'scarf', 'holly', 'earmuffs'].includes(holidayStyle)) return null;
+    if (holidayStyle === 'speedster') return MASCOT_SPRITES.purpleSpeedster;
+    if (wardrobeState.equipped === 'villain' || holidayStyle === 'santa') {
+      return MASCOT_SPRITES.holidayVillain;
+    }
+    if (currentVibe === 'purple-sector') return MASCOT_SPRITES.purpleSpeedster;
+    if (currentVibe === 'holiday') return MASCOT_SPRITES.holidayVillain;
+    return MASCOT_SPRITES.base;
+  }
+
+  function syncMascotVisual() {
+    if (!mascotSpriteWrap || !mascotSpriteImg || !mascotSvg) return;
+    const src = resolveMascotSprite();
+    if (src) {
+      if (mascotSpriteImg.getAttribute('src') !== src) {
+        mascotSpriteImg.setAttribute('src', src);
+      }
+      mascotSpriteWrap.hidden = false;
+      mascotSvg.hidden = true;
+      mascotStage.setAttribute('data-visual', 'sprite');
+    } else {
+      mascotSpriteWrap.hidden = true;
+      mascotSvg.hidden = false;
+      mascotStage.setAttribute('data-visual', 'svg');
+    }
+  }
+
   function applyHolidayStyle(styleId, persist = true, showQuip = false) {
-    const valid = ['plain', 'santa', 'reindeer', 'scarf', 'holly', 'earmuffs', 'crown'];
+    const valid = ['plain', 'santa', 'reindeer', 'scarf', 'holly', 'earmuffs', 'speedster', 'crown'];
     holidayStyle = valid.includes(styleId) ? styleId : 'plain';
     mascotStage.setAttribute('data-holiday-style', holidayStyle);
 
-    // If putting on a holiday accessory while wearing an incompatible Dress-to-Impress helmet/hat, gently reset outfit to Classic Sprout so they never collide visually
+    // If putting on a style accessory while wearing an incompatible Dress-to-Impress helmet/hat, gently reset outfit to Classic Sprout so they never collide visually
     if (holidayStyle !== 'plain' && ['ribbon', 'sailor', 'stargazer'].includes(wardrobeState.equipped)) {
       wardrobeState.equipped = 'default';
       saveWardrobeState();
@@ -2143,6 +2194,7 @@
       chip.setAttribute('aria-checked', String(active));
     });
 
+    syncMascotVisual();
     if (persist) localStorage.setItem(STORAGE_KEYS.holidayStyle, holidayStyle);
     if (showQuip && HOLIDAY_STYLE_QUIPS[holidayStyle]) {
       mascotBubble.textContent = HOLIDAY_STYLE_QUIPS[holidayStyle];
@@ -2471,6 +2523,7 @@
   function applyEquippedOutfit(showQuip = false) {
     const outfit = MOCHI_OUTFITS.find((o) => o.id === wardrobeState.equipped) || MOCHI_OUTFITS[0];
     mascotStage.setAttribute('data-outfit', outfit.id);
+    syncMascotVisual();
     if (showQuip) {
       mascotBubble.textContent = outfit.quip;
     }
@@ -2504,7 +2557,19 @@
 
       const icon = document.createElement('div');
       icon.className = 'outfit-emoji';
-      icon.textContent = outfit.emoji;
+      if (outfit.id === 'default' || outfit.id === 'villain') {
+        const thumb = document.createElement('img');
+        thumb.className = 'outfit-sprite-thumb';
+        thumb.src = outfit.id === 'villain' ? MASCOT_SPRITES.holidayVillain : MASCOT_SPRITES.base;
+        thumb.alt = outfit.name;
+        thumb.decoding = 'async';
+        thumb.onerror = () => {
+          icon.textContent = outfit.emoji;
+        };
+        icon.appendChild(thumb);
+      } else {
+        icon.textContent = outfit.emoji;
+      }
 
       const title = document.createElement('h3');
       title.className = 'outfit-name';
@@ -2681,7 +2746,19 @@
 
       const portrait = document.createElement('div');
       portrait.className = 'cat-portrait-box';
-      portrait.innerHTML = renderCatSvg(cat, discovered, 70);
+      if (cat.id === 'puff') {
+        const img = document.createElement('img');
+        img.className = 'cat-sprite-portrait';
+        img.src = CALICO_CAT_SPRITE;
+        img.alt = discovered ? `${cat.name} calico cat` : 'Undiscovered calico cat';
+        img.decoding = 'async';
+        img.onerror = () => {
+          portrait.innerHTML = renderCatSvg(cat, discovered, 70);
+        };
+        portrait.appendChild(img);
+      } else {
+        portrait.innerHTML = renderCatSvg(cat, discovered, 70);
+      }
 
       const name = document.createElement('h3');
       name.className = 'cat-card-name';
@@ -2714,7 +2791,11 @@
     visitorFed = false;
 
     strayCatVisitor.classList.remove('fed', 'leaving');
-    strayCatSvgHost.innerHTML = renderCatSvg(chosen, false, 88);
+    if (chosen.id === 'puff') {
+      strayCatSvgHost.innerHTML = `<img class="stray-cat-sprite" src="${CALICO_CAT_SPRITE}" alt="${chosen.name} calico cat" />`;
+    } else {
+      strayCatSvgHost.innerHTML = renderCatSvg(chosen, false, 88);
+    }
     catSpeechBubble.textContent = `${chosen.name} wandered by! Feed 🐟?`;
     strayCatBtn.setAttribute('aria-label', `Feed tuna to ${chosen.name} the neighborhood cat`);
     strayCatVisitor.hidden = false;
@@ -2733,7 +2814,11 @@
     syncCatAlbumUI();
 
     strayCatVisitor.classList.add('fed');
-    strayCatSvgHost.innerHTML = renderCatSvg(cat, true, 88);
+    if (cat.id === 'puff') {
+      strayCatSvgHost.innerHTML = `<img class="stray-cat-sprite" src="${CALICO_CAT_SPRITE}" alt="${cat.name} calico cat" />`;
+    } else {
+      strayCatSvgHost.innerHTML = renderCatSvg(cat, true, 88);
+    }
     catSpeechBubble.textContent = `purrrr~ ${cat.name} loves tuna! 💕`;
 
     playCatPurrChime();

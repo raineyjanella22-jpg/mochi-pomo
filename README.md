@@ -1,10 +1,10 @@
+![Mochi Pomo Banner](./og-banner.png)
+
 # 🍓 Mochi Pomo
 
-A cozy, offline-first Pomodoro focus workspace designed to make studying, coding, and deep work feel gentle and calm — with **zero accounts**, **zero tracking**, and **100% local browser storage**.
+A cozy, offline-first Pomodoro focus workspace with custom illustrated Mochi wardrobe sprites, a calico street cat companion, soft Lo-Fi radio, planner, and 6 break mini-games — with **zero accounts**, **zero tracking**, and **100% local browser storage**.
 
 ✨ **Live App:** [raineyjanella22-jpg.github.io/mochi-pomo](https://raineyjanella22-jpg.github.io/mochi-pomo/)
-
-![Mochi Pomo Preview](./og-banner.png)
 
 ---
 
@@ -29,4 +29,4 @@ A cozy, offline-first Pomodoro focus workspace designed to make studying, coding
 
 ---
 
-*Crafted with ☕ & ✨ by Brexie · v1.3*
+*Crafted with ☕ & ✨ by Brexie · v1.4*

@@ -67,6 +67,7 @@
   // DOM References
   const mascotStage = document.getElementById('mascotStage');
   const mascotSvg = document.querySelector('.mascot-svg');
+  const mascotSpriteImg = document.getElementById('mascotSpriteImg');
   const crownStyleChip = document.getElementById('crownStyleChip');
 
   const eeSneakyCat = document.getElementById('eeSneakyCat');
@@ -371,25 +372,28 @@
   let mastermindTimer = null;
   let mastermindQuoteIdx = 0;
 
-  if (mascotSvg && mascotStage) {
-    mascotSvg.addEventListener('click', () => {
-      if (!state.enabled || isZenActive()) return;
+  function handleMascotPoke() {
+    if (!state.enabled || isZenActive()) return;
 
-      // Cute squishy poke reaction
-      mascotStage.classList.remove('poke-squish');
-      void mascotStage.offsetWidth;
-      mascotStage.classList.add('poke-squish');
-      playPop(620 + pokeTimestamps.length * 45);
+    // Cute squishy poke reaction
+    mascotStage.classList.remove('poke-squish');
+    void mascotStage.offsetWidth;
+    mascotStage.classList.add('poke-squish');
+    playPop(620 + pokeTimestamps.length * 45);
 
-      const now = Date.now();
-      pokeTimestamps = pokeTimestamps.filter((ts) => now - ts <= 3000);
-      pokeTimestamps.push(now);
+    const now = Date.now();
+    pokeTimestamps = pokeTimestamps.filter((ts) => now - ts <= 3000);
+    pokeTimestamps.push(now);
 
-      if (pokeTimestamps.length >= 7) {
-        pokeTimestamps = [];
-        triggerMastermindMochi();
-      }
-    });
+    if (pokeTimestamps.length >= 7) {
+      pokeTimestamps = [];
+      triggerMastermindMochi();
+    }
+  }
+
+  if (mascotStage) {
+    if (mascotSvg) mascotSvg.addEventListener('click', handleMascotPoke);
+    if (mascotSpriteImg) mascotSpriteImg.addEventListener('click', handleMascotPoke);
   }
 
   function triggerMastermindMochi() {

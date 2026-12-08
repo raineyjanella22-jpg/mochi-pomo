@@ -364,7 +364,25 @@
             </div>
 
             <div class="mascot-visual-row">
-            <svg class="mascot-svg" viewBox="0 0 184 126" width="166" height="114" aria-hidden="true">
+            <!-- Custom Illustrated Mochi Mascot Sprite (with smooth bounce & SVG fallback) -->
+            <div id="mascotSpriteWrap" class="mascot-sprite-wrap">
+              <span class="sprite-note sn-1" aria-hidden="true">♪</span>
+              <span class="sprite-note sn-2" aria-hidden="true">♫</span>
+              <span class="sprite-mm sm-1" aria-hidden="true">π</span>
+              <span class="sprite-mm sm-2" aria-hidden="true">∑</span>
+              <span class="sprite-mm sm-3" aria-hidden="true">∞</span>
+              <span class="sprite-mm sm-4" aria-hidden="true">Q.E.D.</span>
+              <img
+                id="mascotSpriteImg"
+                class="mascot-sprite-img"
+                src="./assets/mochi-base.png"
+                alt="Mochi Pomo mascot"
+                decoding="async"
+              />
+              <span class="mascot-sprite-shadow" aria-hidden="true"></span>
+            </div>
+
+            <svg class="mascot-svg" hidden viewBox="0 0 184 126" width="166" height="114" aria-hidden="true">
               <!-- Floating Music Notes (visible when Lo-Fi BGM is playing!) -->
               <g class="mascot-notes">
                 <text class="note n1" x="14" y="54" font-size="14">♪</text>
@@ -646,6 +664,9 @@
                 </button>
                 <button type="button" class="hstyle-chip" data-hstyle="earmuffs" role="radio" aria-checked="false">
                   <span>🎧</span> Winter Earmuffs
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="speedster" role="radio" aria-checked="false">
+                  <span>🏎️</span> Purple Speedster
                 </button>
                 <button type="button" id="crownStyleChip" class="hstyle-chip secret-crown-chip" data-hstyle="crown" role="radio" aria-checked="false" hidden>
                   <span>👑</span> Mystery Crown
@@ -1438,7 +1459,7 @@
 
     <!-- Minimal Cozy Indie Footer -->
     <footer id="indieFooter" class="indie-footer" aria-label="Site credit and links">
-      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.3</span>
+      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.4</span>
       <div class="indie-actions">
         <button id="coffeeBtn" class="indie-pill coffee-pill" type="button" aria-label="Buy Brexie an Iced Coffee">
           ☕ Buy an Iced Coffee
@@ -1883,9 +1904,12 @@
   <div id="catAlbumModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="catAlbumTitle">
     <div class="modal-card modal-wide">
       <div class="modal-header">
-        <div>
-          <h2 id="catAlbumTitle">🐱 Neighborhood Cat Album</h2>
-          <p class="modal-sub">Finish a 4-pomo cycle to attract a stray cat visitor &amp; feed it tuna!</p>
+        <div class="cat-album-title-row">
+          <img class="cat-album-hero-img" src="./assets/cat-tuna-tin.png" alt="Cozy calico street cat holding a tuna tin" decoding="async" />
+          <div>
+            <h2 id="catAlbumTitle">🐱 Neighborhood Cat Album</h2>
+            <p class="modal-sub">Finish a 4-pomo cycle to attract a stray cat visitor &amp; feed it tuna!</p>
+          </div>
         </div>
         <button id="closeCatAlbumBtn" class="icon-btn small" type="button" aria-label="Close cat album">✕</button>
       </div>

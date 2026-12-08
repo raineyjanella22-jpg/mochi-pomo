@@ -1442,6 +1442,19 @@
     const CH = catcherCanvas.height; // 460
     const FLOOR_Y = CH - 36;
 
+    // Preload custom illustrated calico street cat sprite (with seamless vector fallback)
+    const catSprite = new Image();
+    let catSpriteReady = false;
+    catSprite.decoding = 'async';
+    catSprite.onload = () => {
+      catSpriteReady = true;
+      drawCatcher();
+    };
+    catSprite.onerror = () => {
+      catSpriteReady = false;
+    };
+    catSprite.src = './assets/cat-tuna-tin.png';
+
     const cat = {
       phase: 'ready', // 'ready' | 'playing' | 'paused' | 'over'
       rafId: null,
@@ -1866,12 +1879,48 @@
         cCtx.lineWidth = 2.4;
         cCtx.setLineDash([6, 5]);
         cCtx.beginPath();
-        cCtx.arc(0, -14, 52 + Math.sin(cat.time * 8) * 4, 0, Math.PI * 2);
+        cCtx.arc(0, -24, 52 + Math.sin(cat.time * 8) * 4, 0, Math.PI * 2);
         cCtx.stroke();
         cCtx.restore();
       }
 
-      // Swaying cute tail behind body
+      // Custom Illustrated Calico Street Cat Sprite (crisp at canvas scale!)
+      if (catSpriteReady && catSprite.naturalWidth > 0) {
+        const spriteH = 74;
+        const spriteW = Math.round((catSprite.naturalWidth / catSprite.naturalHeight) * spriteH);
+        const hopY = cat.mood === 'happy' ? -5 * Math.sin((cat.moodTimer / 0.45) * Math.PI) : Math.sin(cat.time * 4.5) * 1.6;
+        const scaleX = cat.mood === 'happy' ? 1.07 : 1;
+        const scaleY = cat.mood === 'happy' ? 0.94 : 1;
+        const tilt = cat.mood === 'bonk' ? Math.sin(cat.time * 32) * 0.16 : 0;
+
+        cCtx.save();
+        cCtx.translate(0, hopY + 12);
+        cCtx.rotate(tilt);
+        cCtx.scale(scaleX, scaleY);
+        cCtx.drawImage(catSprite, -spriteW / 2, -spriteH, spriteW, spriteH);
+
+        // Festive Santa hat accent in Holiday mode
+        if (th.vibe === 'holiday') {
+          cCtx.fillStyle = '#e54b5e';
+          cCtx.beginPath();
+          cCtx.moveTo(-14, -spriteH + 6);
+          cCtx.quadraticCurveTo(2, -spriteH - 18, 18, -spriteH);
+          cCtx.lineTo(12, -spriteH + 7);
+          cCtx.closePath();
+          cCtx.fill();
+          drawRoundedRect(cCtx, -16, -spriteH + 4, 30, 6.5, 3.5);
+          cCtx.fillStyle = '#ffffff';
+          cCtx.fill();
+          cCtx.beginPath();
+          cCtx.arc(19, -spriteH - 1, 4.5, 0, Math.PI * 2);
+          cCtx.fill();
+        }
+        cCtx.restore();
+        cCtx.restore();
+        return;
+      }
+
+      // Swaying cute tail behind body (vector fallback)
       const tailWag = Math.sin(cat.time * 6) * 8;
       cCtx.strokeStyle = '#f3a361';
       cCtx.lineWidth = 6;
