@@ -3507,6 +3507,7 @@
       tag === 'INPUT' ||
       tag === 'TEXTAREA' ||
       tag === 'SELECT' ||
+      document.activeElement?.isContentEditable ||
       !settingsModal.hidden ||
       !listModal.hidden ||
       !wardrobeModal.hidden ||

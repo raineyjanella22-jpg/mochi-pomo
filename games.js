@@ -13,6 +13,9 @@
     snake: { name: 'Mochi Snake', emoji: '🐍', unit: 'pts' },
     2048: { name: 'Mochi 2048', emoji: '🍡', unit: 'pts' },
     memory: { name: 'Memory Match', emoji: '🃏', unit: 'pts' },
+    flappy: { name: 'Flappy Mochi', emoji: '🐦', unit: 'pts' },
+    breaker: { name: 'Brick Breaker', emoji: '🧱', unit: 'pts' },
+    catcher: { name: 'Cat Catcher', emoji: '🐱', unit: 'pts' },
   };
 
   const PASTRY_TILES = {
@@ -53,10 +56,34 @@
   const gamePaneSnake = document.getElementById('gamePaneSnake');
   const gamePane2048 = document.getElementById('gamePane2048');
   const gamePaneMemory = document.getElementById('gamePaneMemory');
+  const gamePaneFlappy = document.getElementById('gamePaneFlappy');
+  const gamePaneBreaker = document.getElementById('gamePaneBreaker');
+  const gamePaneCatcher = document.getElementById('gamePaneCatcher');
+
+  const extraGames = {};
 
   let activeView = 'focus';
   let activeGame = 'snake';
   let historyFilter = 'all';
+
+  function pauseAllActiveGames(silent = true) {
+    if (snakeState.running && !snakeState.paused) {
+      pauseSnake(silent);
+    }
+    Object.values(extraGames).forEach((g) => {
+      if (g && typeof g.pause === 'function') {
+        g.pause(silent);
+      }
+    });
+  }
+
+  function redrawActiveCanvas() {
+    if (activeGame === 'snake') {
+      drawSnake();
+    } else if (extraGames[activeGame] && typeof extraGames[activeGame].draw === 'function') {
+      extraGames[activeGame].draw();
+    }
+  }
 
   function switchView(viewName, playClick = true) {
     if (!['focus', 'planner', 'games', 'scores'].includes(viewName)) return;
@@ -76,9 +103,9 @@
     // Show compact live mini-timer pill whenever outside Focus tab!
     navMiniTimerPill.hidden = activeView === 'focus';
 
-    // Gently pause Snake loop if user leaves Mini-Games tab so they don't crash while away
-    if (activeView !== 'games' && snakeState.running && !snakeState.paused) {
-      pauseSnake(true);
+    // Pause all active game loops / timers whenever leaving Mini-Games tab
+    if (activeView !== 'games') {
+      pauseAllActiveGames(true);
     }
 
     if (activeView === 'scores') {
@@ -86,17 +113,17 @@
       if (window.MochiEasterEggs) window.MochiEasterEggs.renderCodex();
     } else if (activeView === 'planner' && window.MochiPlanner) {
       window.MochiPlanner.onShow();
-    } else if (activeView === 'games' && activeGame === 'snake') {
-      drawSnake();
+    } else if (activeView === 'games') {
+      redrawActiveCanvas();
     }
 
     if (playClick) playPop(680);
   }
 
   function switchGame(gameId, playClick = true) {
-    if (!['snake', '2048', 'memory'].includes(gameId)) return;
-    if (activeGame === 'snake' && gameId !== 'snake' && snakeState.running && !snakeState.paused) {
-      pauseSnake(true);
+    if (!['snake', '2048', 'memory', 'flappy', 'breaker', 'catcher'].includes(gameId)) return;
+    if (gameId !== activeGame) {
+      pauseAllActiveGames(true);
     }
     activeGame = gameId;
 
@@ -109,8 +136,11 @@
     gamePaneSnake.hidden = activeGame !== 'snake';
     gamePane2048.hidden = activeGame !== '2048';
     gamePaneMemory.hidden = activeGame !== 'memory';
+    if (gamePaneFlappy) gamePaneFlappy.hidden = activeGame !== 'flappy';
+    if (gamePaneBreaker) gamePaneBreaker.hidden = activeGame !== 'breaker';
+    if (gamePaneCatcher) gamePaneCatcher.hidden = activeGame !== 'catcher';
 
-    if (activeGame === 'snake') drawSnake();
+    redrawActiveCanvas();
     if (playClick) playPop(640);
   }
 
@@ -135,6 +165,12 @@
   const pb2048Meta = document.getElementById('pb2048Meta');
   const pbMemoryScore = document.getElementById('pbMemoryScore');
   const pbMemoryMeta = document.getElementById('pbMemoryMeta');
+  const pbFlappyScore = document.getElementById('pbFlappyScore');
+  const pbFlappyMeta = document.getElementById('pbFlappyMeta');
+  const pbBreakerScore = document.getElementById('pbBreakerScore');
+  const pbBreakerMeta = document.getElementById('pbBreakerMeta');
+  const pbCatcherScore = document.getElementById('pbCatcherScore');
+  const pbCatcherMeta = document.getElementById('pbCatcherMeta');
 
   const historyFilterBtns = Array.from(document.querySelectorAll('#historyFilterPills .filter-pill'));
   const scoreHistoryList = document.getElementById('scoreHistoryList');
@@ -149,6 +185,9 @@
         snake: null, // { score, detail, at }
         2048: null,  // { score, maxTile, detail, at }
         memory: null, // { score, moves, seconds, detail, at }
+        flappy: null, // { score, detail, at }
+        breaker: null, // { score, detail, at }
+        catcher: null, // { score, detail, at }
       },
       history: [], // [{ id, game, score, detail, isNewBest, at }]
     };
@@ -163,6 +202,9 @@
             snake: raw.bests.snake || null,
             2048: raw.bests[2048] || null,
             memory: raw.bests.memory || null,
+            flappy: raw.bests.flappy || null,
+            breaker: raw.bests.breaker || null,
+            catcher: raw.bests.catcher || null,
           },
           history: raw.history,
         };
@@ -196,7 +238,7 @@
   function recordGameScore(game, score, extra = {}) {
     const cleanScore = Math.max(0, Math.round(Number(score) || 0));
     const prevBest = scoresData.bests[game];
-    const isNewBest = !prevBest || cleanScore > prevBest.score;
+    const isNewBest = cleanScore > 0 && (!prevBest || cleanScore > prevBest.score);
     const nowIso = new Date().toISOString();
 
     const entry = {
@@ -247,20 +289,41 @@
     document.getElementById('memBest').textContent = scoresData.bests.memory
       ? `${scoresData.bests.memory.score} pts`
       : '—';
+    const flappyBestEl = document.getElementById('flappyBest');
+    if (flappyBestEl) {
+      flappyBestEl.textContent = scoresData.bests.flappy
+        ? String(scoresData.bests.flappy.score)
+        : '0';
+    }
+    const breakerBestEl = document.getElementById('breakerBest');
+    if (breakerBestEl) {
+      breakerBestEl.textContent = scoresData.bests.breaker
+        ? String(scoresData.bests.breaker.score)
+        : '0';
+    }
+    const catcherBestEl = document.getElementById('catcherBest');
+    if (catcherBestEl) {
+      catcherBestEl.textContent = scoresData.bests.catcher
+        ? String(scoresData.bests.catcher.score)
+        : '0';
+    }
+  }
+
+  function renderTrophyCard(scoreEl, metaEl, best) {
+    if (!scoreEl || !metaEl) return;
+    scoreEl.textContent = best ? `${best.score} pts` : '—';
+    metaEl.textContent = best
+      ? [best.detail, formatTimestamp(best.at)].filter(Boolean).join(' • ')
+      : 'No runs recorded yet';
   }
 
   function renderHighScoresView() {
-    const sb = scoresData.bests.snake;
-    pbSnakeScore.textContent = sb ? `${sb.score} pts` : '—';
-    pbSnakeMeta.textContent = sb ? `${sb.detail} • ${formatTimestamp(sb.at)}` : 'No runs recorded yet';
-
-    const b2 = scoresData.bests[2048];
-    pb2048Score.textContent = b2 ? `${b2.score} pts` : '—';
-    pb2048Meta.textContent = b2 ? `${b2.detail} • ${formatTimestamp(b2.at)}` : 'No runs recorded yet';
-
-    const mb = scoresData.bests.memory;
-    pbMemoryScore.textContent = mb ? `${mb.score} pts` : '—';
-    pbMemoryMeta.textContent = mb ? `${mb.detail} • ${formatTimestamp(mb.at)}` : 'No runs recorded yet';
+    renderTrophyCard(pbSnakeScore, pbSnakeMeta, scoresData.bests.snake);
+    renderTrophyCard(pb2048Score, pb2048Meta, scoresData.bests[2048]);
+    renderTrophyCard(pbMemoryScore, pbMemoryMeta, scoresData.bests.memory);
+    renderTrophyCard(pbFlappyScore, pbFlappyMeta, scoresData.bests.flappy);
+    renderTrophyCard(pbBreakerScore, pbBreakerMeta, scoresData.bests.breaker);
+    renderTrophyCard(pbCatcherScore, pbCatcherMeta, scoresData.bests.catcher);
 
     const rows = scoresData.history.filter(
       (item) => historyFilter === 'all' || item.game === historyFilter
@@ -1068,12 +1131,16 @@
   // ============================================================
   // Global Game Keyboard Handler (No scroll, never fires in inputs!)
   // ============================================================
+  function isEditableTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+  }
+
   window.addEventListener('keydown', (e) => {
     if (activeView !== 'games') return;
     if (bridge().isAnyModalOpen && bridge().isAnyModalOpen()) return;
-
-    const tag = document.activeElement?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (isEditableTarget(document.activeElement)) return;
 
     const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', ' '];
     if (navKeys.includes(e.key) || e.code === 'Space') {
@@ -1094,13 +1161,22 @@
       else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') move2048('down');
       else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') move2048('left');
       else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') move2048('right');
+    } else if (extraGames[activeGame] && typeof extraGames[activeGame].onKeyDown === 'function') {
+      extraGames[activeGame].onKeyDown(e);
     }
   });
 
-  // Redraw Snake canvas automatically when theme or vibe changes
+  window.addEventListener('keyup', (e) => {
+    if (activeView !== 'games') return;
+    if (extraGames[activeGame] && typeof extraGames[activeGame].onKeyUp === 'function') {
+      extraGames[activeGame].onKeyUp(e);
+    }
+  });
+
+  // Redraw active canvas automatically when theme or vibe changes
   const themeObserver = new MutationObserver(() => {
-    if (activeView === 'games' && activeGame === 'snake') {
-      drawSnake();
+    if (activeView === 'games') {
+      redrawActiveCanvas();
     }
   });
   themeObserver.observe(document.documentElement, {
@@ -1108,10 +1184,26 @@
     attributeFilter: ['data-theme', 'data-vibe'],
   });
 
-  // Expose helper for app.js & planner.js (backup restore + active view check + switchView)
+  // Expose helper for app.js, planner.js, and games-extra.js
+  window.MochiArcade = {
+    registerGame: (id, handlers) => {
+      extraGames[id] = handlers;
+      syncBestHudNumbers();
+      if (activeView === 'games' && activeGame === id && handlers && typeof handlers.draw === 'function') {
+        handlers.draw();
+      }
+    },
+    recordScore: (game, score, extra) => recordGameScore(game, score, extra),
+    getBest: (game) => (scoresData.bests[game] ? scoresData.bests[game].score : 0),
+    isActiveGame: (id) => activeView === 'games' && activeGame === id,
+    getActiveView: () => activeView,
+    getActiveGame: () => activeGame,
+  };
+
   window.MochiGames = {
     getActiveView: () => activeView,
     switchView: (viewName, playClick = true) => switchView(viewName, playClick),
+    pauseAll: () => pauseAllActiveGames(true),
     reloadScores: () => {
       scoresData = loadScoresData();
       syncBestHudNumbers();

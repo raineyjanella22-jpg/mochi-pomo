@@ -903,7 +903,7 @@
             <h2>🎮 Cozy Break Arcade</h2>
             <p class="games-sub">Your timer &amp; Lo-Fi Radio stay running smoothly in the background ✨</p>
           </div>
-          <div class="game-picker-tabs" role="tablist" aria-label="Choose a mini-game">
+          <div class="game-picker-tabs arcade-grid-6" role="tablist" aria-label="Choose a mini-game">
             <button id="pickSnakeBtn" class="game-pick-btn active" type="button" role="tab" aria-selected="true" data-game="snake">
               🐍 Mochi Snake
             </button>
@@ -912,6 +912,15 @@
             </button>
             <button id="pickMemoryBtn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="memory">
               🃏 Memory Match
+            </button>
+            <button id="pickFlappyBtn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="flappy">
+              🐦 Flappy Mochi
+            </button>
+            <button id="pickBreakerBtn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="breaker">
+              🧱 Brick Breaker
+            </button>
+            <button id="pickCatcherBtn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="catcher">
+              🐱 Cat Catcher
             </button>
           </div>
         </div>
@@ -1016,6 +1025,88 @@
           </div>
           <p class="game-hint">Flip cards to match all 8 cozy pairs in the fewest moves &amp; fastest time!</p>
         </div>
+
+        <!-- GAME 4: FLAPPY MOCHI -->
+        <div id="gamePaneFlappy" class="game-pane" hidden role="tabpanel" aria-labelledby="pickFlappyBtn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Score: <strong id="flappyScore">0</strong></span>
+              <span class="hud-chip">Best: <strong id="flappyBest">0</strong> 🏆</span>
+              <span class="hud-chip coffee-chip" id="flappyCoffeeBadge" hidden>🧊 Coffee +3!</span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="flappyStartBtn" class="mini-pill-btn accent" type="button">▶ Flap</button>
+              <button id="flappyRestartBtn" class="mini-pill-btn" type="button">↺ Restart</button>
+            </div>
+          </div>
+
+          <div class="arcade-stage-wrap flappy-stage-wrap">
+            <canvas id="flappyCanvas" class="arcade-canvas flappy-canvas" width="400" height="460" aria-label="Flappy Mochi endless flyer game"></canvas>
+            <div id="flappyOverlay" class="game-overlay">
+              <div class="overlay-badge" id="flappyOverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="flappyOverlayTitle">🐦 Flappy Mochi</h3>
+              <p id="flappyOverlayText">Tap, click, or press Space / Up to glide through pastel pillars &amp; grab bonus 🧊 iced coffees (+3)!</p>
+              <button id="flappyOverlayBtn" class="next-quote-btn overlay-cta" type="button">▶ Tap / Space to Start</button>
+            </div>
+          </div>
+          <p class="game-hint">Click, tap canvas, or press Space / Up / W to flap • Timer stays untouched!</p>
+        </div>
+
+        <!-- GAME 5: MOCHI BRICK BREAKER -->
+        <div id="gamePaneBreaker" class="game-pane" hidden role="tabpanel" aria-labelledby="pickBreakerBtn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Score: <strong id="breakerScore">0</strong></span>
+              <span class="hud-chip">Best: <strong id="breakerBest">0</strong> 🏆</span>
+              <span class="hud-chip">Lv: <strong id="breakerLevel">1</strong></span>
+              <span class="hud-chip">Lives: <strong id="breakerLives">❤️❤️❤️</strong></span>
+              <span class="hud-chip coffee-chip" id="breakerPowerBadge" hidden>✨ Power-Up!</span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="breakerStartBtn" class="mini-pill-btn accent" type="button">▶ Play</button>
+              <button id="breakerRestartBtn" class="mini-pill-btn" type="button">↺ Restart</button>
+            </div>
+          </div>
+
+          <div class="arcade-stage-wrap breaker-stage-wrap">
+            <canvas id="breakerCanvas" class="arcade-canvas breaker-canvas" width="420" height="460" aria-label="Mochi Brick Breaker game"></canvas>
+            <div id="breakerOverlay" class="game-overlay">
+              <div class="overlay-badge" id="breakerOverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="breakerOverlayTitle">🧱 Mochi Brick Breaker</h3>
+              <p id="breakerOverlayText">Bounce the mochi orb to clear pastry bricks &amp; catch ↔ Wide, ✦ Multi-Ball, and 🛡️ Shield capsules!</p>
+              <button id="breakerOverlayBtn" class="next-quote-btn overlay-cta" type="button">▶ Start Breaking</button>
+            </div>
+          </div>
+          <p class="game-hint">Move paddle with Mouse, Touch-Drag, or Left/Right / A/D • Space or Tap launches orb</p>
+        </div>
+
+        <!-- GAME 6: CAT TUNA CATCHER -->
+        <div id="gamePaneCatcher" class="game-pane" hidden role="tabpanel" aria-labelledby="pickCatcherBtn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Score: <strong id="catcherScore">0</strong></span>
+              <span class="hud-chip">Best: <strong id="catcherBest">0</strong> 🏆</span>
+              <span class="hud-chip">Combo: <strong id="catcherCombo">x1</strong></span>
+              <span class="hud-chip">Lives: <strong id="catcherLives">❤️❤️❤️</strong></span>
+              <span class="hud-chip coffee-chip" id="catcherMagnetBadge" hidden>🔔 Magnet!</span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="catcherStartBtn" class="mini-pill-btn accent" type="button">▶ Play</button>
+              <button id="catcherRestartBtn" class="mini-pill-btn" type="button">↺ Restart</button>
+            </div>
+          </div>
+
+          <div class="arcade-stage-wrap catcher-stage-wrap">
+            <canvas id="catcherCanvas" class="arcade-canvas catcher-canvas" width="420" height="460" aria-label="Cat Tuna Catcher game"></canvas>
+            <div id="catcherOverlay" class="game-overlay">
+              <div class="overlay-badge" id="catcherOverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="catcherOverlayTitle">🐱 Cat Tuna Catcher</h3>
+              <p id="catcherOverlayText">Catch 🐟 Tuna (+10), ✨ Golden Salmon (+30), and 🔔 Magnet Bells — dodge 🥾 Rainboots &amp; 🫘 Burnt Beans!</p>
+              <button id="catcherOverlayBtn" class="next-quote-btn overlay-cta" type="button">▶ Start Catching</button>
+            </div>
+          </div>
+          <p class="game-hint">Slide kitty with Mouse, Touch-Drag, or Left/Right / A/D • Build Purr Combos up to x4!</p>
+        </div>
       </div>
     </section>
 
@@ -1057,6 +1148,33 @@
             <div class="trophy-score" id="pbMemoryScore">—</div>
             <p class="trophy-meta" id="pbMemoryMeta">No runs recorded yet</p>
           </article>
+
+          <article class="trophy-card" data-trophy="flappy">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🐦</span>
+              <span class="trophy-tag">Flappy Mochi</span>
+            </div>
+            <div class="trophy-score" id="pbFlappyScore">—</div>
+            <p class="trophy-meta" id="pbFlappyMeta">No runs recorded yet</p>
+          </article>
+
+          <article class="trophy-card" data-trophy="breaker">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🧱</span>
+              <span class="trophy-tag">Brick Breaker</span>
+            </div>
+            <div class="trophy-score" id="pbBreakerScore">—</div>
+            <p class="trophy-meta" id="pbBreakerMeta">No runs recorded yet</p>
+          </article>
+
+          <article class="trophy-card" data-trophy="catcher">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🐱</span>
+              <span class="trophy-tag">Cat Catcher</span>
+            </div>
+            <div class="trophy-score" id="pbCatcherScore">—</div>
+            <p class="trophy-meta" id="pbCatcherMeta">No runs recorded yet</p>
+          </article>
         </div>
 
         <!-- Hidden Mystery Codex (Easter Egg Discovery Tracker) -->
@@ -1080,6 +1198,9 @@
                 <button type="button" class="filter-pill" data-hfilter="snake">🐍 Snake</button>
                 <button type="button" class="filter-pill" data-hfilter="2048">🍡 2048</button>
                 <button type="button" class="filter-pill" data-hfilter="memory">🃏 Memory</button>
+                <button type="button" class="filter-pill" data-hfilter="flappy">🐦 Flappy</button>
+                <button type="button" class="filter-pill" data-hfilter="breaker">🧱 Breaker</button>
+                <button type="button" class="filter-pill" data-hfilter="catcher">🐱 Catcher</button>
               </div>
 
               <div class="clear-history-wrap">
@@ -1271,7 +1392,7 @@
 
     <!-- Minimal Cozy Indie Footer -->
     <footer id="indieFooter" class="indie-footer" aria-label="Site credit and links">
-      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.0</span>
+      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.1</span>
       <div class="indie-actions">
         <button id="coffeeBtn" class="indie-pill coffee-pill" type="button" aria-label="Buy Brexie an Iced Coffee">
           ☕ Buy an Iced Coffee
@@ -2121,6 +2242,7 @@
   <script src="./lofi.js"></script>
   <script src="./app.js"></script>
   <script src="./games.js"></script>
+  <script src="./games-extra.js"></script>
   <script src="./planner.js"></script>
   <script src="./easter-eggs.js"></script>
   <script src="./world-clock.js"></script>
