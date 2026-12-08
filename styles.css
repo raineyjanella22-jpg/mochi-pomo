@@ -683,6 +683,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
   margin-bottom: -10px;
 }
 
@@ -4546,11 +4547,23 @@ body.coffee-vibe-active .iced-coffee-buddy {
    ============================================================ */
 .mascot-visual-row {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 4px;
+  column-gap: 10px;
   width: 100%;
+}
+
+.mascot-visual-row > .mascot-sprite-wrap,
+.mascot-visual-row > .mascot-svg {
+  grid-column: 2;
+  justify-self: center;
+}
+
+.mascot-visual-row > .mascot-style-trigger {
+  grid-column: 3;
+  justify-self: start;
+  white-space: nowrap;
 }
 
 .mascot-style-trigger {
@@ -7493,6 +7506,7 @@ body {
   height: 118px;
   max-width: 100%;
   object-fit: contain;
+  object-position: center bottom;
   cursor: pointer;
   filter: drop-shadow(0 8px 16px rgba(45, 22, 48, 0.16));
   animation: spriteIdleFloat 3.4s ease-in-out infinite;
@@ -7673,14 +7687,28 @@ html[data-calm="true"] .sprite-mm {
 }
 
 @media (max-width: 480px) {
+  .mascot-visual-row {
+    column-gap: 6px;
+  }
+
+  .mascot-visual-row > .mascot-style-trigger {
+    padding: 5px 9px;
+    font-size: 0.74rem;
+  }
+
   .mascot-sprite-wrap {
-    width: 120px;
-    height: 114px;
+    width: 116px;
+    height: 112px;
   }
 
   .mascot-sprite-img {
     width: 106px;
     height: 106px;
+  }
+
+  .mascot-svg {
+    max-width: 146px;
+    height: auto;
   }
 
   .cat-album-hero-img {

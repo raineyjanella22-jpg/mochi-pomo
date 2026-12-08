@@ -2166,11 +2166,11 @@
         mascotSpriteImg.setAttribute('src', src);
       }
       mascotSpriteWrap.hidden = false;
-      mascotSvg.hidden = true;
+      mascotSvg.setAttribute('hidden', '');
       mascotStage.setAttribute('data-visual', 'sprite');
     } else {
       mascotSpriteWrap.hidden = true;
-      mascotSvg.hidden = false;
+      mascotSvg.removeAttribute('hidden');
       mascotStage.setAttribute('data-visual', 'svg');
     }
   }
