@@ -110,6 +110,7 @@
 
     if (activeView === 'scores') {
       renderHighScoresView();
+      if (bridge().renderHeatmap) bridge().renderHeatmap();
       if (window.MochiEasterEggs) window.MochiEasterEggs.renderCodex();
     } else if (activeView === 'planner' && window.MochiPlanner) {
       window.MochiPlanner.onShow();

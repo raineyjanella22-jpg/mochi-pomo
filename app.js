@@ -41,6 +41,7 @@
     easterEggs: 'mochi_pomo_easter_eggs',
     focusPrefs: 'mochi_pomo_focus_prefs',
     worldClock: 'mochi_pomo_world_clock',
+    focusHeatmap: 'mochi_pomo_focus_heatmap',
   };
 
   const HOLIDAY_STYLE_QUIPS = {
@@ -331,11 +332,14 @@
     'Focus gently, rest deeply, and cheer for every single check mark today.',
   ];
 
+  const VALID_CHIMES = ['music-box', 'wind-chime', 'kitty-purr', 'classic-bell'];
+
   const DEFAULT_SETTINGS = {
     focus: 25,
     short: 5,
     long: 15,
     autoStart: false,
+    chimeStyle: 'music-box',
   };
 
   const PRIO_META = {
@@ -413,6 +417,13 @@
   const useCustomNameInput = document.getElementById('useCustomNameInput');
   const customNameRow = document.getElementById('customNameRow');
   const userNameInput = document.getElementById('userNameInput');
+  const wakeLockInput = document.getElementById('wakeLockInput');
+  const chimeStyleSelect = document.getElementById('chimeStyleSelect');
+  const previewChimeBtn = document.getElementById('previewChimeBtn');
+  const focusHeatmapGrid = document.getElementById('focusHeatmapGrid');
+  const heatmapMonths = document.getElementById('heatmapMonths');
+  const heatmapTotalBadge = document.getElementById('heatmapTotalBadge');
+  const heatmapHoverDetail = document.getElementById('heatmapHoverDetail');
   const exportBackupBtn = document.getElementById('exportBackupBtn');
   const importBackupBtn = document.getElementById('importBackupBtn');
   const importBackupInput = document.getElementById('importBackupInput');
@@ -633,6 +644,8 @@
   let snowEnabled = localStorage.getItem(STORAGE_KEYS.snow) === 'true';
   let holidayStyle = loadHolidayStyle();
   let focusPrefs = loadFocusPrefs();
+  let focusHeatmap = loadFocusHeatmap();
+  let wakeLockSentinel = null;
   let isZenMode = false;
   let guideStep = 0;
   let streakState = loadStreakState();
@@ -773,13 +786,121 @@
     osc.stop(now + 0.1);
   }
 
-  function playCompletionChime() {
+  function playCompletionChime(overrideStyle) {
     if (!soundEnabled) return;
     const ctx = ensureAudioCtx();
     if (!ctx) return;
 
-    const notes = [523.25, 659.25, 783.99, 1046.5];
+    const style = VALID_CHIMES.includes(overrideStyle)
+      ? overrideStyle
+      : (VALID_CHIMES.includes(settings.chimeStyle) ? settings.chimeStyle : 'music-box');
     const now = ctx.currentTime;
+
+    if (style === 'wind-chime') {
+      // Soft glassy pentatonic wind chime with airy shimmer
+      const notes = [880, 1046.5, 1318.5, 1567.98, 1760];
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.11;
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        over.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        over.frequency.setValueAtTime(freq * 2.01, start);
+
+        gain.gain.setValueAtTime(0.0005, start);
+        gain.gain.linearRampToValueAtTime(0.065, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.05);
+
+        const overGain = ctx.createGain();
+        overGain.gain.setValueAtTime(0.18, start);
+
+        osc.connect(gain);
+        over.connect(overGain);
+        overGain.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        over.start(start);
+        osc.stop(start + 1.08);
+        over.stop(start + 1.08);
+      });
+      return;
+    }
+
+    if (style === 'kitty-purr') {
+      // Cozy rising kitty meow-chirp triad + soft warm purr flutter
+      const chirps = [
+        { f1: 620, f2: 880, delay: 0, dur: 0.22 },
+        { f1: 740, f2: 1046.5, delay: 0.16, dur: 0.24 },
+        { f1: 880, f2: 1174.66, delay: 0.32, dur: 0.34 },
+      ];
+      chirps.forEach((c) => {
+        const t = now + c.delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(c.f1, t);
+        osc.frequency.exponentialRampToValueAtTime(c.f2, t + c.dur * 0.65);
+        gain.gain.setValueAtTime(0.0005, t);
+        gain.gain.linearRampToValueAtTime(0.085, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + c.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + c.dur + 0.02);
+      });
+
+      // Gentle soft purr shimmer underneath
+      const purr = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const purrGain = ctx.createGain();
+      purr.type = 'triangle';
+      purr.frequency.setValueAtTime(145, now + 0.18);
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(24, now + 0.18);
+      lfoGain.gain.setValueAtTime(0.022, now + 0.18);
+      purrGain.gain.setValueAtTime(0.0005, now + 0.18);
+      purrGain.gain.linearRampToValueAtTime(0.04, now + 0.26);
+      purrGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+      lfo.connect(lfoGain);
+      lfoGain.connect(purrGain.gain);
+      purr.connect(purrGain);
+      purrGain.connect(ctx.destination);
+      purr.start(now + 0.18);
+      lfo.start(now + 0.18);
+      purr.stop(now + 0.88);
+      lfo.stop(now + 0.88);
+      return;
+    }
+
+    if (style === 'classic-bell') {
+      // Warm resonant classic desk bell strike (2 gentle rings)
+      [0, 0.42].forEach((offset, idx) => {
+        const t = now + offset;
+        const base = idx === 0 ? 587.33 : 880;
+        [1, 2.0, 3.01].forEach((mult, hi) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(base * mult, t);
+          const amp = hi === 0 ? 0.1 : hi === 1 ? 0.038 : 0.016;
+          const decay = hi === 0 ? 0.95 : 0.45;
+          gain.gain.setValueAtTime(0.0005, t);
+          gain.gain.linearRampToValueAtTime(amp, t + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + decay + 0.03);
+        });
+      });
+      return;
+    }
+
+    // Default: Kawaii Music Box (sparkling Cmaj7 arpeggio)
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((freq, idx) => {
       const start = now + idx * 0.14;
       const osc = ctx.createOscillator();
@@ -912,6 +1033,7 @@
         short: clampInt(raw.short, 1, 60, DEFAULT_SETTINGS.short),
         long: clampInt(raw.long, 1, 90, DEFAULT_SETTINGS.long),
         autoStart: Boolean(raw.autoStart),
+        chimeStyle: VALID_CHIMES.includes(raw.chimeStyle) ? raw.chimeStyle : DEFAULT_SETTINGS.chimeStyle,
       };
     } catch {
       return { ...DEFAULT_SETTINGS };
@@ -947,6 +1069,155 @@
 
   function saveStats() {
     localStorage.setItem(STORAGE_KEYS.stats, JSON.stringify(stats));
+  }
+
+  // ============================================================
+  // Pastel Focus Heatmap (Daily Completed Focus Pomos, 12 Weeks)
+  // ============================================================
+  function dateKeyFor(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadFocusHeatmap() {
+    let map = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.focusHeatmap) || '{}');
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        Object.keys(raw).forEach((k) => {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k)) {
+            const n = Math.max(0, Math.round(Number(raw[k]) || 0));
+            if (n > 0) map[k] = n;
+          }
+        });
+      }
+    } catch {
+      map = {};
+    }
+
+    // Seed today's date from existing today stats so existing progress displays immediately
+    const today = getTodayKey();
+    if (stats && stats.date === today && stats.count > 0) {
+      map[today] = Math.max(map[today] || 0, stats.count);
+      localStorage.setItem(STORAGE_KEYS.focusHeatmap, JSON.stringify(map));
+    }
+    return map;
+  }
+
+  function saveFocusHeatmap() {
+    localStorage.setItem(STORAGE_KEYS.focusHeatmap, JSON.stringify(focusHeatmap));
+  }
+
+  function recordFocusHeatmapToday() {
+    const today = getTodayKey();
+    focusHeatmap[today] = Math.max((focusHeatmap[today] || 0) + 1, stats.count);
+    saveFocusHeatmap();
+    renderFocusHeatmap();
+  }
+
+  function heatmapLevelFor(count) {
+    if (count <= 0) return 0;
+    if (count === 1) return 1;
+    if (count <= 3) return 2;
+    if (count <= 5) return 3;
+    return 4;
+  }
+
+  function formatHeatmapDate(d) {
+    try {
+      return d.toLocaleDateString(undefined, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    } catch {
+      return dateKeyFor(d);
+    }
+  }
+
+  function renderFocusHeatmap() {
+    if (!focusHeatmapGrid || !heatmapMonths) return;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayKey = dateKeyFor(today);
+
+    // Build 12 full columns ending with the week containing Today (Sun -> Sat)
+    const endOfWeek = new Date(today);
+    endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
+
+    const start = new Date(endOfWeek);
+    start.setDate(endOfWeek.getDate() - (12 * 7 - 1));
+
+    const monthShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    heatmapMonths.innerHTML = '';
+    focusHeatmapGrid.innerHTML = '';
+
+    let totalLast12Weeks = 0;
+    let lastMonthShown = -1;
+
+    for (let col = 0; col < 12; col++) {
+      const colDate = new Date(start);
+      colDate.setDate(start.getDate() + col * 7);
+      const mSpan = document.createElement('span');
+      const mIdx = colDate.getMonth();
+      if (mIdx !== lastMonthShown) {
+        mSpan.textContent = monthShort[mIdx];
+        lastMonthShown = mIdx;
+      }
+      heatmapMonths.appendChild(mSpan);
+    }
+
+    const frag = document.createDocumentFragment();
+    for (let col = 0; col < 12; col++) {
+      const colEl = document.createElement('div');
+      colEl.className = 'heatmap-col';
+
+      for (let row = 0; row < 7; row++) {
+        const cellDate = new Date(start);
+        cellDate.setDate(start.getDate() + col * 7 + row);
+        const key = dateKeyFor(cellDate);
+        const isFuture = cellDate > today;
+        const count = isFuture ? 0 : (focusHeatmap[key] || 0);
+        if (!isFuture) totalLast12Weeks += count;
+
+        const level = isFuture ? 0 : heatmapLevelFor(count);
+        const labelDate = formatHeatmapDate(cellDate);
+        const desc = isFuture
+          ? `${labelDate} — Upcoming`
+          : count === 0
+            ? `${labelDate} — No focus pomos`
+            : `${labelDate} — ${count} focus ${count === 1 ? 'pomo' : 'pomos'} 🍅`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `hm-cell${isFuture ? ' future' : ''}${key === todayKey ? ' today' : ''}`;
+        btn.dataset.level = String(level);
+        btn.dataset.date = key;
+        btn.dataset.count = String(count);
+        btn.title = desc;
+        btn.setAttribute('aria-label', desc);
+
+        const showDetail = () => {
+          if (heatmapHoverDetail) heatmapHoverDetail.textContent = desc;
+        };
+        btn.addEventListener('mouseenter', showDetail);
+        btn.addEventListener('focus', showDetail);
+        btn.addEventListener('click', () => {
+          showDetail();
+          playSoftClick(660);
+        });
+
+        colEl.appendChild(btn);
+      }
+      frag.appendChild(colEl);
+    }
+
+    focusHeatmapGrid.appendChild(frag);
+    if (heatmapTotalBadge) {
+      const todayCount = focusHeatmap[todayKey] || 0;
+      heatmapTotalBadge.textContent = `${totalLast12Weeks} ${totalLast12Weeks === 1 ? 'pomo' : 'pomos'} • Today: ${todayCount}`;
+    }
   }
 
   function createDefaultLists() {
@@ -1200,6 +1471,9 @@
       setZenMode(true, false);
     }
 
+    // Mobile Screen Wake Lock (keeps phone/tablet screen awake while running)
+    requestWakeLock();
+
     tickInterval = setInterval(() => {
       const msLeft = endTimestamp - Date.now();
       remainingSeconds = Math.max(0, msLeft / 1000);
@@ -1215,6 +1489,7 @@
     clearInterval(tickInterval);
     tickInterval = null;
     stopBubbleRotation();
+    releaseWakeLock();
 
     if (endTimestamp) {
       remainingSeconds = Math.max(0, (endTimestamp - Date.now()) / 1000);
@@ -1272,6 +1547,7 @@
       stats.count += 1;
       stats.minutes += settings.focus;
       saveStats();
+      recordFocusHeatmapToday();
 
       // Track unbroken Purple Sector streak & Personal Best!
       streakState.current += 1;
@@ -1366,6 +1642,8 @@
     autoStartInput.checked = settings.autoStart;
     if (autoZenInput) autoZenInput.checked = focusPrefs.autoZen;
     if (calmModeInput) calmModeInput.checked = focusPrefs.calmMode;
+    if (wakeLockInput) wakeLockInput.checked = focusPrefs.wakeLock;
+    if (chimeStyleSelect) chimeStyleSelect.value = settings.chimeStyle || 'music-box';
     useCustomNameInput.checked = userProfile.enabled;
     userNameInput.value = userProfile.name;
     customNameRow.hidden = !userProfile.enabled;
@@ -1919,15 +2197,57 @@
       return {
         autoZen: Boolean(raw.autoZen),
         calmMode: Boolean(raw.calmMode),
+        wakeLock: raw.wakeLock !== undefined ? Boolean(raw.wakeLock) : true,
       };
     } catch {
-      return { autoZen: false, calmMode: false };
+      return { autoZen: false, calmMode: false, wakeLock: true };
     }
   }
 
   function saveFocusPrefs() {
     localStorage.setItem(STORAGE_KEYS.focusPrefs, JSON.stringify(focusPrefs));
   }
+
+  // ============================================================
+  // Mobile Screen Wake Lock (navigator.wakeLock, crash-safe)
+  // ============================================================
+  async function requestWakeLock() {
+    if (!focusPrefs.wakeLock || !isRunning) return;
+    if (document.visibilityState !== 'visible') return;
+    if (wakeLockSentinel) return;
+    try {
+      if ('wakeLock' in navigator && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+        const sentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel = sentinel;
+        if (sentinel && typeof sentinel.addEventListener === 'function') {
+          sentinel.addEventListener('release', () => {
+            if (wakeLockSentinel === sentinel) wakeLockSentinel = null;
+          });
+        }
+      }
+    } catch {
+      wakeLockSentinel = null;
+    }
+  }
+
+  function releaseWakeLock() {
+    if (!wakeLockSentinel) return;
+    const sentinel = wakeLockSentinel;
+    wakeLockSentinel = null;
+    try {
+      if (typeof sentinel.release === 'function') {
+        sentinel.release().catch(() => {});
+      }
+    } catch {
+      // ignore release errors
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && isRunning && focusPrefs.wakeLock) {
+      requestWakeLock();
+    }
+  });
 
   function applyCalmMode(enabled, persist = true) {
     focusPrefs.calmMode = Boolean(enabled);
@@ -2865,6 +3185,7 @@
         snowEnabled = localStorage.getItem(STORAGE_KEYS.snow) === 'true';
         holidayStyle = loadHolidayStyle();
         focusPrefs = loadFocusPrefs();
+        focusHeatmap = loadFocusHeatmap();
 
         initTheme();
         syncSoundUI();
@@ -2877,6 +3198,7 @@
         syncWardrobeUI();
         syncCatAlbumUI();
         renderTaskStudio();
+        renderFocusHeatmap();
         applyVibe(currentVibe, false, false);
         switchMode(currentMode, { autoStart: false, playClick: false });
         if (window.MochiGames && typeof window.MochiGames.reloadScores === 'function') {
@@ -3097,15 +3419,21 @@
     shortMinInput.value = String(DEFAULT_SETTINGS.short);
     longMinInput.value = String(DEFAULT_SETTINGS.long);
     autoStartInput.checked = DEFAULT_SETTINGS.autoStart;
+    if (chimeStyleSelect) chimeStyleSelect.value = DEFAULT_SETTINGS.chimeStyle;
+    if (wakeLockInput) wakeLockInput.checked = true;
   });
 
   settingsForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    const chosenChime = chimeStyleSelect && VALID_CHIMES.includes(chimeStyleSelect.value)
+      ? chimeStyleSelect.value
+      : DEFAULT_SETTINGS.chimeStyle;
     settings = {
       focus: clampInt(focusMinInput.value, 1, 120, DEFAULT_SETTINGS.focus),
       short: clampInt(shortMinInput.value, 1, 60, DEFAULT_SETTINGS.short),
       long: clampInt(longMinInput.value, 1, 90, DEFAULT_SETTINGS.long),
       autoStart: autoStartInput.checked,
+      chimeStyle: chosenChime,
     };
     userProfile = {
       enabled: useCustomNameInput.checked,
@@ -3114,11 +3442,14 @@
     focusPrefs = {
       autoZen: Boolean(autoZenInput && autoZenInput.checked),
       calmMode: Boolean(calmModeInput && calmModeInput.checked),
+      wakeLock: wakeLockInput ? Boolean(wakeLockInput.checked) : true,
     };
     saveSettings();
     saveUserProfile();
     saveFocusPrefs();
     applyCalmMode(focusPrefs.calmMode, false);
+    if (focusPrefs.wakeLock && isRunning) requestWakeLock();
+    else if (!focusPrefs.wakeLock) releaseWakeLock();
     closeSettings();
     switchMode(currentMode, { autoStart: false, playClick: true });
     if (getDisplayName()) {
@@ -3138,6 +3469,37 @@
     calmModeInput.addEventListener('change', () => {
       applyCalmMode(calmModeInput.checked, true);
       playSoftClick(focusPrefs.calmMode ? 700 : 520);
+    });
+  }
+
+  if (wakeLockInput) {
+    wakeLockInput.addEventListener('change', () => {
+      focusPrefs.wakeLock = wakeLockInput.checked;
+      saveFocusPrefs();
+      if (focusPrefs.wakeLock && isRunning) requestWakeLock();
+      else if (!focusPrefs.wakeLock) releaseWakeLock();
+      playSoftClick(focusPrefs.wakeLock ? 740 : 480);
+    });
+  }
+
+  if (chimeStyleSelect) {
+    chimeStyleSelect.addEventListener('change', () => {
+      if (VALID_CHIMES.includes(chimeStyleSelect.value)) {
+        settings.chimeStyle = chimeStyleSelect.value;
+        saveSettings();
+        playSoftClick(680);
+      }
+    });
+  }
+
+  if (previewChimeBtn) {
+    previewChimeBtn.addEventListener('click', () => {
+      if (!soundEnabled) {
+        showToast('🔇 Unmute sound in the top bar to preview chimes!');
+        return;
+      }
+      const chosen = chimeStyleSelect ? chimeStyleSelect.value : settings.chimeStyle;
+      playCompletionChime(chosen);
     });
   }
 
@@ -3586,6 +3948,7 @@
     isSoundEnabled: () => soundEnabled,
     playPop: (freq = 660) => playSoftClick(freq),
     playChime: () => playCompletionChime(),
+    renderHeatmap: () => renderFocusHeatmap(),
     celebrate: (count = 45) => launchConfetti(count),
     showToast: (msg) => showToast(msg),
     setMascotBubble: (msg) => {
@@ -3662,6 +4025,7 @@
   syncWardrobeUI();
   syncCatAlbumUI();
   renderTaskStudio();
+  renderFocusHeatmap();
   applyVibe(currentVibe, false, false);
   switchMode('focus', { autoStart: false, playClick: false });
 })();

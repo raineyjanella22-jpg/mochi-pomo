@@ -1180,6 +1180,49 @@
           </article>
         </div>
 
+        <!-- Pastel Focus Heatmap (Last 12 Weeks) -->
+        <div class="history-card focus-heatmap-card" id="focusHeatmapCard">
+          <div class="history-header heatmap-header">
+            <div>
+              <h3>🌸 Focus Heatmap <span class="tasks-counter" id="heatmapTotalBadge">0 pomos</span></h3>
+              <p class="games-sub">Daily completed focus sprints over the last 12 weeks ✨</p>
+            </div>
+            <div class="heatmap-legend" aria-label="Focus intensity legend">
+              <span>Less</span>
+              <span class="hm-swatch" data-level="0" aria-hidden="true"></span>
+              <span class="hm-swatch" data-level="1" aria-hidden="true"></span>
+              <span class="hm-swatch" data-level="2" aria-hidden="true"></span>
+              <span class="hm-swatch" data-level="3" aria-hidden="true"></span>
+              <span class="hm-swatch" data-level="4" aria-hidden="true"></span>
+              <span>More</span>
+            </div>
+          </div>
+
+          <div class="heatmap-scroll">
+            <div class="heatmap-body">
+              <div class="heatmap-months" id="heatmapMonths" aria-hidden="true"></div>
+              <div class="heatmap-matrix">
+                <div class="heatmap-weekdays" aria-hidden="true">
+                  <span></span>
+                  <span>Mon</span>
+                  <span></span>
+                  <span>Wed</span>
+                  <span></span>
+                  <span>Fri</span>
+                  <span></span>
+                </div>
+                <div class="heatmap-grid" id="focusHeatmapGrid" role="grid" aria-label="12-week daily focus heatmap"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="heatmap-footer-row">
+            <span id="heatmapHoverDetail" class="heatmap-detail-pill" role="status" aria-live="polite">
+              Hover or tap any square to inspect daily pomos 🍅
+            </span>
+          </div>
+        </div>
+
         <!-- Hidden Mystery Codex (Easter Egg Discovery Tracker) -->
         <div class="history-card mystery-codex-card" id="mysteryCodexCard">
           <div class="history-header">
@@ -1395,7 +1438,7 @@
 
     <!-- Minimal Cozy Indie Footer -->
     <footer id="indieFooter" class="indie-footer" aria-label="Site credit and links">
-      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.2</span>
+      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.3</span>
       <div class="indie-actions">
         <button id="coffeeBtn" class="indie-pill coffee-pill" type="button" aria-label="Buy Brexie an Iced Coffee">
           ☕ Buy an Iced Coffee
@@ -1686,6 +1729,27 @@
             <input id="calmModeInput" type="checkbox" />
             <span class="mini-toggle" aria-hidden="true"></span>
           </label>
+
+          <label class="toggle-row compact">
+            <span>📱 Keep screen awake while timer runs</span>
+            <input id="wakeLockInput" type="checkbox" checked />
+            <span class="mini-toggle" aria-hidden="true"></span>
+          </label>
+
+          <div class="chime-picker-row">
+            <label class="chime-select-label" for="chimeStyleSelect">
+              <span>🔔 Sprint Chime</span>
+              <select id="chimeStyleSelect" aria-label="Select sprint completion chime">
+                <option value="music-box">🎵 Kawaii Music Box</option>
+                <option value="wind-chime">🎐 Soft Wind Chime</option>
+                <option value="kitty-purr">🐱 Cozy Kitty Purr</option>
+                <option value="classic-bell">🔔 Classic Bell</option>
+              </select>
+            </label>
+            <button type="button" id="previewChimeBtn" class="mini-pill-btn accent chime-preview-btn" title="Preview selected completion chime">
+              ▶ Preview
+            </button>
+          </div>
         </div>
 
         <!-- World Clock Corner Position & Zen Visibility -->
