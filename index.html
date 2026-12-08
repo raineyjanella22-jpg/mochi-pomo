@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-mode="focus" data-vibe="cozy" data-zen="false" data-calm="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mochi Pomo — Cute Pomodoro Timer</title>
+  <meta
+    name="description"
+    content="Mochi Pomo — a cozy, offline-first Pomodoro timer with soft Lo-Fi radio, multi-list to-do studio, planner, mini-games, world clock, and distraction-free Zen Mode."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Mochi Pomo" />
+  <meta property="og:title" content="Mochi Pomo — Cute & Cozy Pomodoro Timer" />
+  <meta
+    property="og:description"
+    content="Focus gently with a cute Mochi mascot, soft Lo-Fi beats, to-do lists, planner, mini-games, world clock, and zero-distraction Zen Mode. 100% free & offline-first."
+  />
+  <meta property="og:image" content="./icons/icon-512.png" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Mochi Pomo — Cute & Cozy Pomodoro Timer" />
+  <meta
+    name="twitter:description"
+    content="Focus gently with a cute Mochi mascot, soft Lo-Fi beats, to-do lists, planner, mini-games, world clock, and zero-distraction Zen Mode. 100% free & offline-first."
+  />
+  <meta name="twitter:image" content="./icons/icon-512.png" />
+  <meta name="theme-color" content="#ff7792" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="stars-layer" id="starsLayer"></div>
+    <div class="snow-layer" id="snowLayer" hidden></div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🍓</span>
+        <div class="brand-text">
+          <h1>Mochi Pomo</h1>
+          <p class="brand-sub" id="statusGreeting">ready to cozy-focus?</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="zenModeBtn"
+          class="sidebar-toggle-btn zen-trigger-btn"
+          type="button"
+          aria-pressed="false"
+          aria-label="Enter Pure Focus Zen Mode"
+          title="Pure Focus / Zen Mode (Z)"
+        >
+          <span class="sidebar-btn-icon" aria-hidden="true">🧘</span>
+          <span class="sidebar-btn-label">Zen</span>
+        </button>
+
+        <button
+          id="scratchpadToggle"
+          class="sidebar-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="scratchpadDrawer"
+          aria-label="Toggle Plot-Bunny Scratchpad drawer"
+          title="Plot-Bunny Scratchpad (P)"
+        >
+          <span class="sidebar-btn-icon" aria-hidden="true">🐇</span>
+          <span class="sidebar-btn-label">Plot-Bunny</span>
+        </button>
+
+        <button
+          id="sidebarToggle"
+          class="sidebar-toggle-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="cozySidebar"
+          aria-label="Toggle Focus Tips and Daily Positivity Quotes panel"
+          title="Focus Tips & Positivity Quotes (S)"
+        >
+          <span class="sidebar-btn-icon" aria-hidden="true">✨</span>
+          <span class="sidebar-btn-label">Tips &amp; Quotes</span>
+        </button>
+
+        <button
+          id="guideBtn"
+          class="icon-btn guide-icon-btn"
+          type="button"
+          aria-label="How to Pomo beginner guide"
+          title="How to Pomo — Beginner Guide (?)"
+        >
+          <span class="guide-qmark" aria-hidden="true">?</span>
+        </button>
+
+        <button
+          id="soundToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle chime sounds"
+          title="Chime sounds: On"
+          aria-pressed="true"
+        >
+          <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+
+        <button
+          id="pipBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Pop-out floating mini-timer"
+          title="Floating Mini-Timer (Picture-in-Picture)"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="14" rx="2.5"></rect>
+            <rect x="12" y="10" width="7" height="6" rx="1.4" fill="currentColor" opacity="0.28"></rect>
+            <rect x="12" y="10" width="7" height="6" rx="1.4"></rect>
+          </svg>
+        </button>
+
+        <button
+          id="settingsBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="Open timer settings"
+          title="Timer settings"
+        >
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <!-- Cute Animated Dark Mode Switch -->
+        <button
+          id="themeToggle"
+          class="theme-switch"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Toggle dark mode"
+          title="Switch between light & dark mode"
+        >
+          <span class="theme-track">
+            <span class="track-scenery track-clouds" aria-hidden="true">
+              <span class="mini-cloud c1"></span>
+              <span class="mini-cloud c2"></span>
+            </span>
+            <span class="track-scenery track-stars" aria-hidden="true">
+              <span class="mini-star s1">✦</span>
+              <span class="mini-star s2">•</span>
+              <span class="mini-star s3">✦</span>
+            </span>
+            <span class="theme-thumb">
+              <svg class="thumb-sun" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="12" r="5"></circle>
+                <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <line x1="12" y1="2" x2="12" y2="4.2"></line>
+                  <line x1="12" y1="19.8" x2="12" y2="22"></line>
+                  <line x1="2" y1="12" x2="4.2" y2="12"></line>
+                  <line x1="19.8" y1="12" x2="22" y2="12"></line>
+                  <line x1="4.9" y1="4.9" x2="6.5" y2="6.5"></line>
+                  <line x1="17.5" y1="17.5" x2="19.1" y2="19.1"></line>
+                  <line x1="19.1" y1="4.9" x2="17.5" y2="6.5"></line>
+                  <line x1="6.5" y1="17.5" x2="4.9" y2="19.1"></line>
+                </g>
+              </svg>
+              <svg class="thumb-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path>
+              </svg>
+            </span>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Top Navigation Switcher (Focus | Mini-Games | High Scores) + Live Background Mini-Timer Pill -->
+    <nav id="mainNavBar" class="main-nav-bar" aria-label="Primary sections">
+      <div class="main-nav-tabs" role="tablist" aria-label="Mochi Pomo sections">
+        <button
+          id="navFocusBtn"
+          class="main-nav-tab active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="viewFocus"
+          data-view="focus"
+        >
+          <span aria-hidden="true">🍅</span> Focus
+        </button>
+        <button
+          id="navPlannerBtn"
+          class="main-nav-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="viewPlanner"
+          data-view="planner"
+        >
+          <span aria-hidden="true">📅</span> Planner
+        </button>
+        <button
+          id="navGamesBtn"
+          class="main-nav-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="viewGames"
+          data-view="games"
+        >
+          <span aria-hidden="true">🎮</span> Mini-Games
+        </button>
+        <button
+          id="navScoresBtn"
+          class="main-nav-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="viewScores"
+          data-view="scores"
+        >
+          <span aria-hidden="true">🏆</span> High Scores
+        </button>
+      </div>
+
+      <div class="nav-right-badges">
+        <!-- Pinned Favorite Countdown Mini-Badge (visible whenever 1 countdown is starred) -->
+        <button
+          id="pinnedCountdownBadge"
+          class="pinned-countdown-badge"
+          type="button"
+          hidden
+          title="Jump to Planner countdowns"
+        >
+          <span class="pcd-star" aria-hidden="true">⭐</span>
+          <span id="pcdEmoji" aria-hidden="true">🎄</span>
+          <span id="pcdTitle" class="pcd-title">Countdown</span>
+          <strong id="pcdTime" class="pcd-time">0d 00h 00m</strong>
+        </button>
+
+        <!-- Compact Live Mini-Timer Pill (visible while in Planner, Mini-Games, or High Scores) -->
+        <div id="navMiniTimerPill" class="nav-mini-timer" hidden aria-live="off">
+          <span class="nav-mini-dot" id="navMiniDot" aria-hidden="true"></span>
+          <button id="navMiniReturnBtn" class="nav-mini-info" type="button" title="Jump back to Focus timer">
+            <span id="navMiniMode">🍅 Focus</span>
+            <strong id="navMiniTime">25:00</strong>
+          </button>
+          <button id="navMiniPlayBtn" class="nav-mini-play" type="button" aria-label="Start or pause background timer" title="Start / Pause timer">
+            ▶
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: FOCUS WORKSPACE -->
+    <div id="viewFocus" class="app-view" role="tabpanel" aria-labelledby="navFocusBtn">
+    <!-- Theme Mode Switcher: Cozy Solitude vs. Holiday Christmas vs. Purple Sector -->
+    <div class="vibe-bar" role="group" aria-label="Focus Vibe Mode">
+      <div class="vibe-switcher three-way">
+        <div class="vibe-slider" aria-hidden="true"></div>
+        <button id="vibeCozyBtn" class="vibe-opt active" type="button" data-vibe="cozy" aria-pressed="true">
+          <span aria-hidden="true">🌸</span> Cozy
+        </button>
+        <button id="vibeHolidayBtn" class="vibe-opt" type="button" data-vibe="holiday" aria-pressed="false">
+          <span aria-hidden="true">🎄</span> Holiday
+        </button>
+        <button id="vibePurpleBtn" class="vibe-opt" type="button" data-vibe="purple-sector" aria-pressed="false">
+          <span aria-hidden="true">🏎️</span> Purple
+        </button>
+      </div>
+      <div class="vibe-right-pills">
+        <button
+          id="snowToggle"
+          class="snow-toggle-pill"
+          type="button"
+          aria-pressed="false"
+          title="Toggle gentle falling snowflakes"
+        >
+          <span aria-hidden="true">❄️</span> Snow
+        </button>
+        <div class="vibe-streak-chip" id="vibeStreakChip" title="Unbroken Pomodoro sprint streak">
+          <span class="sector-dot" aria-hidden="true"></span>
+          <span>Streak: <strong id="headerStreakVal">0</strong></span>
+          <span aria-hidden="true">•</span>
+          <span>PB: <strong id="headerBestStreakVal">0</strong> 🏆</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cozy Two-Column Desk Grid -->
+    <div class="desk-grid">
+      <!-- Left Column: Timer + Lo-Fi BGM -->
+      <div class="desk-col-left">
+        <!-- Main Pomodoro Card -->
+        <section class="timer-card" aria-label="Pomodoro Timer">
+          <!-- Mode Selector Tabs -->
+          <nav class="mode-tabs" role="tablist" aria-label="Timer Modes">
+            <div class="mode-slider" id="modeSlider" aria-hidden="true"></div>
+            <button class="mode-tab active" role="tab" aria-selected="true" data-mode="focus" type="button">
+              <span class="tab-emoji" aria-hidden="true">🍅</span> Focus
+            </button>
+            <button class="mode-tab" role="tab" aria-selected="false" data-mode="short" type="button">
+              <span class="tab-emoji" aria-hidden="true">🍵</span> Short Break
+            </button>
+            <button class="mode-tab" role="tab" aria-selected="false" data-mode="long" type="button">
+              <span class="tab-emoji" aria-hidden="true">🌙</span> Long Break
+            </button>
+          </nav>
+
+          <!-- Pinned Focus Task Pill (shown when a task is pinned) -->
+          <div id="pinnedTaskBanner" class="pinned-task-banner" hidden>
+            <span class="pinned-label">🎯 Focusing on:</span>
+            <span id="pinnedTaskText" class="pinned-text"></span>
+            <button id="unpinTaskBtn" class="pinned-clear" type="button" aria-label="Unpin focus task" title="Unpin">✕</button>
+          </div>
+
+          <!-- Cute Kawaii Mascot + Animated Iced Black Coffee Buddy + Quick Style Wardrobe -->
+          <div class="mascot-stage" id="mascotStage" data-state="idle" data-outfit="default" data-holiday-style="plain">
+            <!-- Regular Focus Speech Bubble -->
+            <div class="mascot-bubble" id="mascotBubble" role="status" aria-live="polite">
+              Let's do a cozy sprint! ✨
+            </div>
+
+            <!-- Infodump Break Card Speech Bubble (pops up during Breaks!) -->
+            <div class="infodump-card" id="infodumpCard" hidden role="status" aria-live="polite">
+              <div class="infodump-head">
+                <span class="infodump-tag" id="infodumpTag">🌌 Space Trivia</span>
+                <div class="infodump-head-btns">
+                  <button id="openRouletteFromBreakBtn" class="infodump-next-btn" type="button" title="Spin 5-Minute Break Roulette">
+                    🎡 Roulette
+                  </button>
+                  <button id="nextInfodumpBtn" class="infodump-next-btn" type="button" title="Another random infodump">
+                    🎲 Another
+                  </button>
+                </div>
+              </div>
+              <p class="infodump-body" id="infodumpText">
+                A single teaspoon of neutron star matter weighs roughly as much as Mount Everest!
+              </p>
+            </div>
+
+            <div class="mascot-visual-row">
+            <svg class="mascot-svg" viewBox="0 0 184 126" width="166" height="114" aria-hidden="true">
+              <!-- Floating Music Notes (visible when Lo-Fi BGM is playing!) -->
+              <g class="mascot-notes">
+                <text class="note n1" x="14" y="54" font-size="14">♪</text>
+                <text class="note n2" x="122" y="42" font-size="15">♫</text>
+              </g>
+
+              <!-- Floating Sparkles & Zzz -->
+              <g class="mascot-sparkles">
+                <path class="sp sp-1" d="M22 30 L24 24 L26 30 L32 32 L26 34 L24 40 L22 34 L16 32 Z" />
+                <path class="sp sp-2" d="M122 24 L123.5 19 L125 24 L130 25.5 L125 27 L123.5 32 L122 27 L117 25.5 Z" />
+                <circle class="sp sp-3" cx="116" cy="48" r="2.6" />
+              </g>
+              <!-- 7-Poke Mastermind Floating Math Symbols -->
+              <g class="mastermind-math" aria-hidden="true">
+                <text class="mm-sym mm-1" x="10" y="34" font-family="Fredoka, serif" font-size="15" font-weight="700">π</text>
+                <text class="mm-sym mm-2" x="122" y="28" font-family="Fredoka, serif" font-size="14" font-weight="700">∑</text>
+                <text class="mm-sym mm-3" x="8" y="88" font-family="Fredoka, serif" font-size="15" font-weight="700">∞</text>
+                <text class="mm-sym mm-4" x="114" y="54" font-family="Fredoka, serif" font-size="10.5" font-weight="700">Q.E.D.</text>
+              </g>
+              <g class="mascot-zzz">
+                <text x="110" y="34" font-family="Fredoka, sans-serif" font-size="13" font-weight="600">z</text>
+                <text x="120" y="24" font-family="Fredoka, sans-serif" font-size="16" font-weight="600">Z</text>
+              </g>
+
+              <!-- Soft Floor Shadows -->
+              <ellipse class="mascot-shadow" cx="76" cy="112" rx="35" ry="7" />
+              <ellipse class="coffee-shadow" cx="148" cy="112" rx="16" ry="4.5" />
+
+              <!-- Mascot Body Group (bounces!) -->
+              <g class="mascot-body-group">
+                <!-- Outfit Back Layer: Dramatic Villain Mastermind Cape -->
+                <g class="outfit-layer outfit-villain-back">
+                  <path class="villain-cape-outer" d="M38 56 L18 106 Q76 122 134 106 L114 56 Z" fill="#2d193d" />
+                  <path class="villain-cape-inner" d="M44 62 L28 103 Q76 115 124 103 L108 62 Z" fill="#a8244f" />
+                  <!-- Dramatic High Collar -->
+                  <path d="M44 52 L24 28 L55 40 Z" fill="#3a1f52" stroke="#d4a0ff" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M108 52 L128 28 L97 40 Z" fill="#3a1f52" stroke="#d4a0ff" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M44 52 L31 35 L53 42 Z" fill="#b82958" />
+                  <path d="M108 52 L121 35 L99 42 Z" fill="#b82958" />
+                </g>
+
+                <!-- Cute Leaf / Sprout Hat -->
+                <g class="mascot-leaf">
+                  <path d="M76 34 C74 22, 62 16, 54 22 C58 30, 66 34, 76 34 Z" fill="var(--leaf-color)" />
+                  <path d="M76 34 C80 20, 92 16, 100 23 C94 31, 85 35, 76 34 Z" fill="var(--leaf-color-light)" />
+                  <path d="M76 36 C76 27, 78 21, 81 17" stroke="var(--leaf-stem)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Plump Mochi-Tomato Body -->
+                <path
+                  class="mascot-body"
+                  d="M76 33 C104 33, 119 51, 118 74 C117 96, 100 105, 76 105 C52 105, 35 96, 34 74 C33 51, 48 33, 76 33 Z"
+                />
+                <!-- Soft Top Highlight -->
+                <ellipse cx="59" cy="50" rx="11" ry="6" transform="rotate(-20 59 50)" fill="rgba(255,255,255,0.42)" />
+
+                <!-- Little Paws -->
+                <ellipse class="mascot-paw paw-l" cx="41" cy="79" rx="8" ry="6" transform="rotate(-15 41 79)" />
+                <ellipse class="mascot-paw paw-r" cx="111" cy="79" rx="8" ry="6" transform="rotate(15 111 79)" />
+
+                <!-- Rosy Cheeks -->
+                <ellipse class="mascot-cheek" cx="52" cy="76" rx="7.5" ry="4.5" />
+                <ellipse class="mascot-cheek" cx="100" cy="76" rx="7.5" ry="4.5" />
+
+                <!-- Eyes: Normal / Awake -->
+                <g class="eyes-awake">
+                  <circle cx="61" cy="67" r="4.6" fill="var(--mascot-face)" />
+                  <circle cx="59.5" cy="65.3" r="1.7" fill="#FFFFFF" />
+                  <circle cx="91" cy="67" r="4.6" fill="var(--mascot-face)" />
+                  <circle cx="89.5" cy="65.3" r="1.7" fill="#FFFFFF" />
+                </g>
+
+                <!-- Eyes: Happy / Celebratory (^ ^) -->
+                <g class="eyes-happy">
+                  <path d="M55 68 Q61 61 67 68" stroke="var(--mascot-face)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                  <path d="M85 68 Q91 61 97 68" stroke="var(--mascot-face)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Eyes: Cozy Break / Sleepy (u u) -->
+                <g class="eyes-sleepy">
+                  <path d="M55 67 Q61 72 67 67" stroke="var(--mascot-face)" stroke-width="3" stroke-linecap="round" fill="none" />
+                  <path d="M85 67 Q91 72 97 67" stroke="var(--mascot-face)" stroke-width="3" stroke-linecap="round" fill="none" />
+                </g>
+
+                <!-- Cute Cat Mouth -->
+                <path class="mouth-smile" d="M70 75 Q73 79 76 75.5 Q79 79 82 75" stroke="var(--mascot-face)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <ellipse class="mouth-o" cx="76" cy="77" rx="3.4" ry="4" fill="var(--mascot-face)" />
+
+                <!-- Outfit 1: Oversized Coquette Ribbon Bow -->
+                <g class="outfit-layer outfit-ribbon">
+                  <path class="ribbon-tail-l" d="M72 34 C60 44, 48 56, 44 68 C52 67, 58 61, 67 45 Z" fill="#ff9ec4" stroke="#e45c92" stroke-width="1.5" stroke-linejoin="round" />
+                  <path class="ribbon-tail-r" d="M80 34 C92 44, 104 56, 108 68 C100 67, 94 61, 85 45 Z" fill="#ff9ec4" stroke="#e45c92" stroke-width="1.5" stroke-linejoin="round" />
+                  <path d="M75 33 C58 14, 34 18, 37 36 C40 50, 62 45, 75 36 Z" fill="#ffb8d4" stroke="#e45c92" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="M77 33 C94 14, 118 18, 115 36 C112 50, 90 45, 77 36 Z" fill="#ffb8d4" stroke="#e45c92" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="M50 31 Q62 34 71 35" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.65" fill="none" />
+                  <path d="M102 31 Q90 34 81 35" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.65" fill="none" />
+                  <ellipse cx="76" cy="35" rx="7.5" ry="6.5" fill="#ff82b2" stroke="#e45c92" stroke-width="1.6" />
+                  <circle cx="76" cy="35" r="2.6" fill="#fff6fa" />
+                </g>
+
+                <!-- Outfit 2: Preppy Sailor Collar + Neckerchief -->
+                <g class="outfit-layer outfit-sailor">
+                  <!-- Little Sailor Beret Cap -->
+                  <ellipse cx="76" cy="33" rx="22" ry="7" fill="#ffffff" stroke="#2c4478" stroke-width="1.8" />
+                  <path d="M58 31 C60 20, 92 20, 94 31 Z" fill="#ffffff" stroke="#2c4478" stroke-width="1.8" />
+                  <rect x="59" y="29" width="34" height="4.5" rx="2" fill="#2c4478" />
+                  <circle cx="76" cy="21" r="2.8" fill="#ff6b8b" />
+                  <!-- Crisp Navy Sailor Collar Bib -->
+                  <path d="M40 85 Q58 98 76 92 Q94 98 112 85 L106 101 Q76 111 46 101 Z" fill="#2c4478" stroke="#1e3159" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M45 89 Q59 99 76 95 Q93 99 107 89" stroke="#ffffff" stroke-width="2.1" fill="none" stroke-linecap="round" />
+                  <!-- Red/Pink Neckerchief Bow -->
+                  <path d="M76 91 L66 104 L74 102 Z" fill="#ff5e7e" />
+                  <path d="M76 91 L86 104 L78 102 Z" fill="#ff5e7e" />
+                  <circle cx="76" cy="91" r="4.2" fill="#ff7d97" stroke="#d83f60" stroke-width="1.3" />
+                </g>
+
+                <!-- Outfit 3: Observatory Stargazer Helmet -->
+                <g class="outfit-layer outfit-stargazer">
+                  <!-- Metallic Neck Collar Ring -->
+                  <ellipse cx="76" cy="100" rx="34" ry="7.5" fill="#d9d4f2" stroke="#7d6fc4" stroke-width="2" />
+                  <circle cx="62" cy="100" r="2.2" fill="#ff8aa4" />
+                  <circle cx="76" cy="101.5" r="2.2" fill="#72dfb8" />
+                  <circle cx="90" cy="100" r="2.2" fill="#ffd166" />
+                  <!-- Glass Bubble Dome -->
+                  <circle cx="76" cy="64" r="44" fill="rgba(182, 224, 255, 0.22)" stroke="#b3c7ff" stroke-width="2.6" />
+                  <path d="M47 46 A36 36 0 0 1 70 29" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.72" fill="none" />
+                  <circle cx="42" cy="54" r="2.4" fill="#ffffff" opacity="0.8" />
+                  <!-- Little Antenna & Orbiting Golden Star -->
+                  <line x1="108" y1="34" x2="117" y2="23" stroke="#9b8cf2" stroke-width="2.4" stroke-linecap="round" />
+                  <path class="stargazer-orbit-star" d="M119 14 L121 19 L126 20 L122 23 L123 28 L119 25.5 L115 28 L116 23 L112 20 L117 19 Z" fill="#ffd866" stroke="#e0a526" stroke-width="1" />
+                </g>
+
+                <!-- Outfit 4 Front Layer: Villain Clasp + Mischievous Brows -->
+                <g class="outfit-layer outfit-villain-front">
+                  <!-- Dramatic Mischievous Eyebrows -->
+                  <path d="M54 58 L67 62" stroke="#3a1936" stroke-width="2.7" stroke-linecap="round" />
+                  <path d="M98 58 L85 62" stroke="#3a1936" stroke-width="2.7" stroke-linecap="round" />
+                  <!-- Ruby Clasp & Gold Chain -->
+                  <path d="M54 94 Q76 102 98 94" stroke="#ffd166" stroke-width="2.2" stroke-dasharray="3 2" fill="none" />
+                  <polygon points="76,90 82,96 76,103 70,96" fill="#ff3b6b" stroke="#ffd166" stroke-width="1.6" />
+                  <!-- Tiny Mischief Aura Spark -->
+                  <text class="villain-aura" x="26" y="46" font-size="11" fill="#c77dff">✦</text>
+                  <text class="villain-aura" x="118" y="46" font-size="11" fill="#ff5c8a">✦</text>
+                </g>
+
+                <!-- Holiday Style 1: Santa Hat -->
+                <g class="holiday-layer holiday-santa">
+                  <path d="M46 42 C52 14, 90 6, 114 28 C100 30, 96 38, 102 42 Z" fill="#c93b52" stroke="#962336" stroke-width="1.6" stroke-linejoin="round" />
+                  <rect x="43" y="34" width="66" height="12" rx="6" fill="#fffaf7" stroke="#e4d6d2" stroke-width="1.4" />
+                  <circle cx="115" cy="30" r="7.5" fill="#fffaf7" stroke="#e4d6d2" stroke-width="1.4" />
+                </g>
+
+                <!-- Holiday Style 2: Reindeer Antlers + Glowing Rudolph Nose -->
+                <g class="holiday-layer holiday-reindeer">
+                  <!-- Left Antler -->
+                  <path d="M56 36 C48 22, 42 14, 34 10 M46 24 L34 22 M50 18 L52 8" stroke="#7c4d32" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                  <!-- Right Antler -->
+                  <path d="M96 36 C104 22, 110 14, 118 10 M106 24 L118 22 M102 18 L100 8" stroke="#7c4d32" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                  <!-- Tiny Festive Bells on Antlers -->
+                  <circle cx="43" cy="24" r="3.4" fill="#f3c14b" stroke="#b88412" stroke-width="1" />
+                  <circle cx="109" cy="24" r="3.4" fill="#f3c14b" stroke="#b88412" stroke-width="1" />
+                  <!-- Glowing Rudolph Nose -->
+                  <circle cx="76" cy="71" r="4.6" fill="#e63956" />
+                  <circle cx="74.5" cy="69.5" r="1.5" fill="#ffffff" opacity="0.85" />
+                </g>
+
+                <!-- Holiday Style 3: Cozy Knit Scarf -->
+                <g class="holiday-layer holiday-scarf">
+                  <path d="M39 85 Q76 99 113 85 L109 98 Q76 110 43 98 Z" fill="#c93b52" stroke="#8f2134" stroke-width="1.5" stroke-linejoin="round" />
+                  <!-- Cream Knit Stripes -->
+                  <path d="M52 89 L50 100 M66 93 L65 103 M86 93 L87 103 M100 89 L102 100" stroke="#fff3e2" stroke-width="3.2" stroke-linecap="round" />
+                  <!-- Hanging Scarf Tail with Fringe -->
+                  <path d="M88 94 L98 94 L103 114 L90 115 Z" fill="#c93b52" stroke="#8f2134" stroke-width="1.4" stroke-linejoin="round" />
+                  <path d="M91 103 L101 102 M92 109 L102 108" stroke="#f3c14b" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+
+                <!-- Holiday Style 4: Holly Ribbon Bow -->
+                <g class="holiday-layer holiday-holly">
+                  <!-- Pine Holly Leaves -->
+                  <path d="M74 34 C60 22, 46 24, 42 35 C52 39, 64 38, 74 34 Z" fill="#2d6a4f" stroke="#1b4332" stroke-width="1.4" />
+                  <path d="M78 34 C92 22, 106 24, 110 35 C100 39, 88 38, 78 34 Z" fill="#3a8563" stroke="#1b4332" stroke-width="1.4" />
+                  <!-- Festive Red Satin Bow -->
+                  <path d="M75 34 C64 20, 48 25, 52 38 C56 46, 68 41, 75 36 Z" fill="#d93850" stroke="#961d31" stroke-width="1.4" />
+                  <path d="M77 34 C88 20, 104 25, 100 38 C96 46, 84 41, 77 36 Z" fill="#d93850" stroke="#961d31" stroke-width="1.4" />
+                  <!-- Holly Berries Center -->
+                  <circle cx="72" cy="35" r="3.4" fill="#ff4d6d" stroke="#961d31" stroke-width="1" />
+                  <circle cx="80" cy="35" r="3.4" fill="#ff4d6d" stroke="#961d31" stroke-width="1" />
+                  <circle cx="76" cy="31" r="3.5" fill="#ff4d6d" stroke="#961d31" stroke-width="1" />
+                </g>
+
+                <!-- Holiday Style 5: Plush Winter Earmuffs -->
+                <g class="holiday-layer holiday-earmuffs">
+                  <path d="M35 64 C35 28, 117 28, 117 64" stroke="#c93b52" stroke-width="5.2" stroke-linecap="round" fill="none" />
+                  <path d="M35 64 C35 28, 117 28, 117 64" stroke="#f5d08a" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round" fill="none" />
+                  <ellipse cx="33" cy="67" rx="9.5" ry="12" fill="#fffaf5" stroke="#dfd2ce" stroke-width="1.6" />
+                  <ellipse cx="33" cy="67" rx="5" ry="7.5" fill="#ffd9e2" opacity="0.65" />
+                  <ellipse cx="119" cy="67" rx="9.5" ry="12" fill="#fffaf5" stroke="#dfd2ce" stroke-width="1.6" />
+                  <ellipse cx="119" cy="67" rx="5" ry="7.5" fill="#ffd9e2" opacity="0.65" />
+                </g>
+
+                <!-- Secret Unlockable Style 6: Golden Mystery Crown ("mochi" secret!) -->
+                <g class="holiday-layer holiday-crown">
+                  <path d="M52 38 L47 16 L64 27 L76 11 L88 27 L105 16 L100 38 Z" fill="#ffd447" stroke="#c28408" stroke-width="1.8" stroke-linejoin="round" />
+                  <rect x="52" y="34" width="48" height="6" rx="3" fill="#ffbe26" stroke="#c28408" stroke-width="1.4" />
+                  <circle cx="76" cy="27" r="3.4" fill="#ff4d7d" stroke="#fff6e0" stroke-width="1" />
+                  <circle cx="62" cy="30" r="2.4" fill="#9c7dff" stroke="#fff6e0" stroke-width="0.9" />
+                  <circle cx="90" cy="30" r="2.4" fill="#5ce1b8" stroke="#fff6e0" stroke-width="0.9" />
+                  <circle cx="47" cy="15" r="2.6" fill="#fff5cc" />
+                  <circle cx="76" cy="10" r="3" fill="#fff5cc" />
+                  <circle cx="105" cy="15" r="2.6" fill="#fff5cc" />
+                </g>
+              </g>
+
+              <!-- Tiny Animated Iced Black Coffee Cup Buddy -->
+              <g class="iced-coffee-buddy" transform="translate(132, 60)">
+                <!-- Striped Straw -->
+                <path d="M18 14 L24 -4 L29 -5" stroke="#ff82a9" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path d="M19 11 L23 -1" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="2.5 2.5" stroke-linecap="round" fill="none" />
+                <!-- Cup Lid Dome -->
+                <path d="M4 16 Q16 6 28 16 Z" fill="rgba(255,255,255,0.68)" stroke="rgba(166,138,158,0.55)" stroke-width="1.4" />
+                <!-- Clear Cup Body -->
+                <path d="M5 17 L9 49 Q16 52 23 49 L27 17 Z" fill="rgba(255,255,255,0.62)" stroke="rgba(148,118,138,0.55)" stroke-width="1.5" stroke-linejoin="round" />
+                <!-- Rich Iced Black Coffee Liquid -->
+                <path d="M6.6 22 L9.8 47.6 Q16 50 22.2 47.6 L25.4 22 Q16 24.5 6.6 22 Z" fill="#2d1a14" />
+                <path d="M8 24 L10.2 44 Q14 45.5 16 44 L15.5 24.5 Z" fill="#472b20" opacity="0.65" />
+                <!-- Bobbing Ice Cubes -->
+                <g class="coffee-ice ice-1">
+                  <rect x="9.5" y="24" width="6.5" height="6.5" rx="1.6" transform="rotate(-12 12.5 27)" fill="rgba(235, 248, 255, 0.78)" stroke="rgba(255,255,255,0.9)" stroke-width="0.8" />
+                </g>
+                <g class="coffee-ice ice-2">
+                  <rect x="16.5" y="26" width="6" height="6" rx="1.6" transform="rotate(14 19.5 29)" fill="rgba(235, 248, 255, 0.72)" stroke="rgba(255,255,255,0.9)" stroke-width="0.8" />
+                </g>
+                <!-- Tiny Cute Coffee Sleeve + Kawaii Face -->
+                <path d="M7.6 33 L24.4 33 L23.4 43 L8.6 43 Z" fill="#f8d8c4" stroke="#ddb39a" stroke-width="1" />
+                <circle cx="13" cy="37.5" r="1.1" fill="#4a2e28" />
+                <circle cx="19" cy="37.5" r="1.1" fill="#4a2e28" />
+                <path d="M14.7 39 Q16 40.5 17.3 39" stroke="#4a2e28" stroke-width="1" stroke-linecap="round" fill="none" />
+                <!-- Cup Rim & Chilled Sparkle -->
+                <rect x="3" y="15.5" width="26" height="3" rx="1.5" fill="#ffffff" stroke="rgba(166,138,158,0.5)" stroke-width="1" />
+                <text class="coffee-chill-spark" x="28" y="14" font-size="9" fill="var(--accent)">✦</text>
+              </g>
+            </svg>
+
+            <!-- Compact Mochi Style Wardrobe Button right beside the mascot -->
+            <button
+              id="mascotStyleBtn"
+              class="mascot-style-trigger"
+              type="button"
+              aria-expanded="false"
+              aria-controls="holidayStyleDrawer"
+              title="Dress up Mochi with cozy holiday accessories!"
+            >
+              <span aria-hidden="true">🧣</span>
+              <span>Style</span>
+            </button>
+            </div>
+
+            <!-- Collapsible Mochi Style Wardrobe Drawer right beside/under Mascot -->
+            <div id="holidayStyleDrawer" class="holiday-style-drawer" hidden role="region" aria-label="Mochi Style Wardrobe">
+              <div class="holiday-drawer-head">
+                <span>🎄 Mochi Style Wardrobe</span>
+                <button id="closeHolidayStyleBtn" class="mini-dock-close" type="button" aria-label="Close Mochi Style Wardrobe">✕</button>
+              </div>
+              <div class="holiday-style-grid" id="holidayStyleGrid" role="radiogroup" aria-label="Choose Mochi accessory">
+                <button type="button" class="hstyle-chip active" data-hstyle="plain" role="radio" aria-checked="true">
+                  <span>🍓</span> Classic Plain
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="santa" role="radio" aria-checked="false">
+                  <span>🎅</span> Santa Hat
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="reindeer" role="radio" aria-checked="false">
+                  <span>🦌</span> Reindeer Antlers
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="scarf" role="radio" aria-checked="false">
+                  <span>🧣</span> Cozy Knit Scarf
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="holly" role="radio" aria-checked="false">
+                  <span>🎀</span> Holly Ribbon Bow
+                </button>
+                <button type="button" class="hstyle-chip" data-hstyle="earmuffs" role="radio" aria-checked="false">
+                  <span>🎧</span> Winter Earmuffs
+                </button>
+                <button type="button" id="crownStyleChip" class="hstyle-chip secret-crown-chip" data-hstyle="crown" role="radio" aria-checked="false" hidden>
+                  <span>👑</span> Mystery Crown
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Circular Timer Display -->
+          <div class="timer-ring-wrap">
+            <svg class="timer-ring" viewBox="0 0 260 260" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="var(--accent)" />
+                  <stop offset="100%" stop-color="var(--accent-secondary)" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="130" cy="130" r="112" />
+              <circle
+                class="ring-progress"
+                id="ringProgress"
+                cx="130"
+                cy="130"
+                r="112"
+                stroke="url(#ringGradient)"
+              />
+              <g id="ringOrbWrap" class="ring-orb-wrap">
+                <circle class="ring-orb" cx="130" cy="18" r="7.5" />
+              </g>
+            </svg>
+
+            <div class="timer-readout">
+              <span class="mode-pill-label" id="modeLabel">Focus Time</span>
+              <div class="time-digits" id="timeDisplay" aria-live="off">25:00</div>
+              <div class="cycle-dots" id="cycleDots" aria-label="Pomodoro session progress">
+                <span class="cycle-dot" data-index="0"></span>
+                <span class="cycle-dot" data-index="1"></span>
+                <span class="cycle-dot" data-index="2"></span>
+                <span class="cycle-dot" data-index="3"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Controls -->
+          <div class="controls-row">
+            <button id="resetBtn" class="ctrl-btn secondary" type="button" aria-label="Reset timer" title="Reset (R)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+            </button>
+
+            <button id="startPauseBtn" class="ctrl-btn primary" type="button">
+              <span class="btn-icon" id="startPauseIcon" aria-hidden="true">▶</span>
+              <span id="startPauseText">Start Focus</span>
+            </button>
+
+            <button id="skipBtn" class="ctrl-btn secondary" type="button" aria-label="Skip to next phase" title="Skip phase">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Subtle Minimal Audio Bar (shown ONLY in Pure Focus / Zen Mode) -->
+          <div id="zenAudioBar" class="zen-audio-bar" hidden aria-label="Zen Mode audio controls">
+            <button id="zenLofiToggle" class="zen-mini-pill" type="button" aria-pressed="false" title="Play or pause Soft Lo-Fi Radio">
+              <span id="zenLofiIcon" aria-hidden="true">🎧</span>
+              <span id="zenLofiText">Lo-Fi Off</span>
+            </button>
+            <button id="zenMuteToggle" class="zen-mini-pill" type="button" aria-pressed="true" title="Mute or unmute all sounds">
+              <span id="zenMuteIcon" aria-hidden="true">🔊</span>
+              <span id="zenMuteText">Sound On</span>
+            </button>
+          </div>
+
+          <!-- Purple Sector F1 Telemetry Strip (visible in Purple Sector mode) -->
+          <div class="purple-telemetry" id="purpleTelemetry" hidden aria-label="Purple Sector Sprint Telemetry">
+            <div class="telemetry-cell">
+              <span class="tele-label">SECTOR STATUS</span>
+              <span class="tele-val purple-glow" id="teleStatus">READY ON GRID</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="tele-label">UNBROKEN STREAK</span>
+              <span class="tele-val" id="teleStreak">0 LAPS</span>
+            </div>
+            <div class="telemetry-cell">
+              <span class="tele-label">FASTEST PB</span>
+              <span class="tele-val" id="teleBest">0 LAPS</span>
+            </div>
+          </div>
+
+          <!-- Stats & Collectibles Strip -->
+          <div class="stats-strip">
+            <div class="stat-pill">
+              <span class="stat-emoji" aria-hidden="true">🌸</span>
+              <span>Today: <strong id="todayCount">0</strong> pomos</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-emoji" aria-hidden="true">⏱️</span>
+              <span>Focused: <strong id="todayMinutes">0</strong>m</span>
+            </div>
+          </div>
+
+          <div class="collectibles-strip">
+            <button id="wardrobeBtn" class="collectible-pill-btn" type="button" title="Dress up your Mochi buddy!">
+              <span aria-hidden="true">👗</span>
+              <span>Wardrobe</span>
+              <span class="collectible-badge" id="wardrobeBadge">1/5</span>
+            </button>
+            <button id="catAlbumBtn" class="collectible-pill-btn" type="button" title="View Neighborhood Cat Album">
+              <span aria-hidden="true">🐱</span>
+              <span>Cat Album</span>
+              <span class="collectible-badge" id="catAlbumBadge">0/6</span>
+            </button>
+            <button id="rouletteBtn" class="collectible-pill-btn" type="button" title="Spin the 5-Minute Break Roulette!">
+              <span aria-hidden="true">🎡</span>
+              <span>Break Wheel</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Cozy Soft-Girl Lo-Fi BGM Player Card -->
+        <section class="lofi-card" id="lofiCard" aria-label="Cozy Lo-Fi BGM Player">
+          <div class="lofi-top">
+            <div class="lofi-identity">
+              <div class="vinyl-disc" id="vinylDisc" aria-hidden="true">
+                <div class="vinyl-center">🎧</div>
+              </div>
+              <div class="lofi-meta">
+                <div class="lofi-title-row">
+                  <h2>Soft Lo-Fi Radio</h2>
+                  <div class="eq-bars" id="eqBars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+                <p class="lofi-now-playing" id="lofiNowPlaying">Strawberry Tea • warm rhodes &amp; soft beat</p>
+              </div>
+            </div>
+
+            <button id="lofiPlayBtn" class="lofi-play-btn" type="button" aria-label="Play Lo-Fi BGM" aria-pressed="false">
+              <span id="lofiPlayIcon" aria-hidden="true">▶</span>
+              <span id="lofiPlayLabel">Play</span>
+            </button>
+          </div>
+
+          <!-- Track Selector Chips -->
+          <div class="lofi-tracks four-grid" role="radiogroup" aria-label="Select Lo-Fi vibe">
+            <button class="lofi-track-chip active" type="button" data-track="strawberry" aria-checked="true" role="radio">
+              <span>🍓</span> Strawberry Tea
+            </button>
+            <button class="lofi-track-chip" type="button" data-track="coffee" aria-checked="false" role="radio">
+              <span>🧊</span> Iced Black Coffee
+            </button>
+            <button class="lofi-track-chip" type="button" data-track="cocoa" aria-checked="false" role="radio">
+              <span>☕</span> Winter Cocoa
+            </button>
+            <button class="lofi-track-chip" type="button" data-track="midnight" aria-checked="false" role="radio">
+              <span>🌙</span> Midnight Cloud
+            </button>
+          </div>
+
+          <!-- Ambience Toggles & Volume -->
+          <div class="lofi-mixer">
+            <div class="ambience-toggles">
+              <button id="rainToggle" class="ambience-pill active" type="button" aria-pressed="true" title="Toggle cozy rain ambience">
+                🌧️ Rain
+              </button>
+              <button id="vinylToggle" class="ambience-pill active" type="button" aria-pressed="true" title="Toggle warm vinyl crackle">
+                💿 Vinyl
+              </button>
+              <button id="fireplaceToggle" class="ambience-pill" type="button" aria-pressed="false" title="Toggle cozy fireplace crackle ambience">
+                🔥 Fireplace
+              </button>
+              <button id="syncBgmToggle" class="ambience-pill" type="button" aria-pressed="false" title="Auto-play Lo-Fi when Focus timer runs">
+                ✨ Sync Focus
+              </button>
+            </div>
+
+            <label class="volume-wrap" aria-label="Lo-Fi BGM volume">
+              <span class="vol-icon" aria-hidden="true">🔈</span>
+              <input id="lofiVolume" type="range" min="0" max="100" value="55" />
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Customizable Multi-List To-Do Studio -->
+      <section class="tasks-card" id="tasksCard" data-list-color="rose" aria-label="Customizable To-Do Lists">
+        <div class="tasks-header">
+          <div class="tasks-title-group">
+            <h2>✨ Cozy To-Do Lists</h2>
+            <span class="tasks-counter" id="tasksCounter">0 / 0 done</span>
+          </div>
+          <div class="list-header-actions">
+            <button id="editListBtn" class="mini-pill-btn" type="button" title="Customize current list">
+              🎨 Edit List
+            </button>
+            <button id="newListBtn" class="mini-pill-btn accent" type="button" title="Create a new custom list">
+              + New List
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom List Tabs -->
+        <div class="list-tabs-scroll" id="listTabs" role="tablist" aria-label="To-Do Lists"></div>
+
+        <!-- Add Task Form with Priority & Pomo Target -->
+        <form id="taskForm" class="task-form-rich" autocomplete="off">
+          <div class="task-input-row">
+            <input
+              id="taskInput"
+              type="text"
+              maxlength="100"
+              placeholder="Add a cute goal to this list..."
+              aria-label="Add a task to the current list"
+            />
+            <button type="submit" class="add-task-btn" aria-label="Add task">+ Add</button>
+          </div>
+          <div class="task-options-row">
+            <div class="priority-picker" role="group" aria-label="Task priority">
+              <button type="button" class="prio-chip active" data-priority="chill">🌸 Chill</button>
+              <button type="button" class="prio-chip" data-priority="soon">⭐ Soon</button>
+              <button type="button" class="prio-chip" data-priority="urgent">🎀 Must-do</button>
+            </div>
+            <label class="pomo-est-picker" title="Estimated Pomodoro sprints">
+              <span>🍅</span>
+              <input id="taskPomoEst" type="number" min="1" max="12" value="1" aria-label="Estimated pomodoros" />
+            </label>
+          </div>
+        </form>
+
+        <!-- Filter & Clear Bar -->
+        <div class="task-filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter tasks">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="active">To Do</button>
+            <button type="button" class="filter-pill" data-filter="done">Done</button>
+          </div>
+          <button type="button" id="clearDoneBtn" class="text-action-btn">Clear done</button>
+        </div>
+
+        <!-- Task Items List -->
+        <ul id="taskList" class="task-list" aria-live="polite"></ul>
+
+        <!-- Helpful Mini Tip -->
+        <p class="tasks-tip">Tip: Click 🎯 to pin a task to your timer, or double-click text to edit!</p>
+      </section>
+    </div>
+    </div><!-- /#viewFocus -->
+
+    <!-- VIEW 2: COZY BREAK MINI-GAMES -->
+    <section id="viewGames" class="app-view games-view" hidden role="tabpanel" aria-labelledby="navGamesBtn">
+      <div class="games-card">
+        <div class="games-header">
+          <div>
+            <h2>🎮 Cozy Break Arcade</h2>
+            <p class="games-sub">Your timer &amp; Lo-Fi Radio stay running smoothly in the background ✨</p>
+          </div>
+          <div class="game-picker-tabs" role="tablist" aria-label="Choose a mini-game">
+            <button id="pickSnakeBtn" class="game-pick-btn active" type="button" role="tab" aria-selected="true" data-game="snake">
+              🐍 Mochi Snake
+            </button>
+            <button id="pick2048Btn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="2048">
+              🍡 Mochi 2048
+            </button>
+            <button id="pickMemoryBtn" class="game-pick-btn" type="button" role="tab" aria-selected="false" data-game="memory">
+              🃏 Memory Match
+            </button>
+          </div>
+        </div>
+
+        <!-- GAME 1: MOCHI SNAKE -->
+        <div id="gamePaneSnake" class="game-pane active" role="tabpanel" aria-labelledby="pickSnakeBtn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Score: <strong id="snakeScore">0</strong></span>
+              <span class="hud-chip">Best: <strong id="snakeBest">0</strong> 🏆</span>
+              <span class="hud-chip coffee-chip" id="snakeCoffeeHint" hidden>🧊 Bonus +30!</span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="snakeStartBtn" class="mini-pill-btn accent" type="button">▶ Play</button>
+              <button id="snakeRestartBtn" class="mini-pill-btn" type="button">↺ Restart</button>
+            </div>
+          </div>
+
+          <div class="snake-stage-wrap">
+            <canvas id="snakeCanvas" class="snake-canvas" width="360" height="360" aria-label="Mochi Snake game board"></canvas>
+            <div id="snakeOverlay" class="game-overlay">
+              <div class="overlay-badge" id="snakeOverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="snakeOverlayTitle">🐍 Mochi Snake</h3>
+              <p id="snakeOverlayText">Eat 🍓 strawberries (+10) &amp; rare 🧊 iced coffees (+30)!</p>
+              <button id="snakeOverlayBtn" class="next-quote-btn overlay-cta" type="button">▶ Start Game</button>
+            </div>
+          </div>
+
+          <div class="touch-dpad" aria-label="Snake directional controls">
+            <button type="button" class="dpad-btn dpad-up" data-snake-dir="up" aria-label="Move up">▲</button>
+            <div class="dpad-mid">
+              <button type="button" class="dpad-btn" data-snake-dir="left" aria-label="Move left">◀</button>
+              <button type="button" class="dpad-btn dpad-center" id="snakePadPause" aria-label="Pause or resume">❚❚</button>
+              <button type="button" class="dpad-btn" data-snake-dir="right" aria-label="Move right">▶</button>
+            </div>
+            <button type="button" class="dpad-btn dpad-down" data-snake-dir="down" aria-label="Move down">▼</button>
+          </div>
+          <p class="game-hint">Use Arrow keys / WASD, swipe the board, or tap the D-Pad • Space pauses</p>
+        </div>
+
+        <!-- GAME 2: MOCHI 2048 -->
+        <div id="gamePane2048" class="game-pane" hidden role="tabpanel" aria-labelledby="pick2048Btn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Score: <strong id="g2048Score">0</strong></span>
+              <span class="hud-chip">Best: <strong id="g2048Best">0</strong> 🏆</span>
+              <span class="hud-chip">Top: <strong id="g2048MaxTile">🍓 2</strong></span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="g2048SaveBtn" class="mini-pill-btn" type="button" title="Finish run and record score to High Scores">💾 Save Run</button>
+              <button id="g2048NewBtn" class="mini-pill-btn accent" type="button">↺ New Game</button>
+            </div>
+          </div>
+
+          <div class="board-2048-wrap">
+            <div id="grid2048" class="grid-2048" aria-label="Mochi 2048 puzzle grid"></div>
+            <div id="g2048Overlay" class="game-overlay" hidden>
+              <div class="overlay-badge" id="g2048OverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="g2048OverlayTitle">🍡 Cozy Board Full!</h3>
+              <p id="g2048OverlayText">Final score: 0</p>
+              <button id="g2048OverlayBtn" class="next-quote-btn overlay-cta" type="button">↺ Play Again</button>
+            </div>
+          </div>
+
+          <div class="pastry-legend" aria-label="Tile progression">
+            <span>🍓2</span><span>→</span><span>🍡4</span><span>→</span><span>🧁8</span><span>→</span><span>🍩16</span><span>→</span><span>🍰32</span><span>→</span><span>🍮64</span><span>→</span><span>🧋128</span><span>→</span><span>👑2048</span>
+          </div>
+
+          <div class="touch-dpad compact" aria-label="2048 directional controls">
+            <button type="button" class="dpad-btn" data-2048-dir="up" aria-label="Slide up">▲</button>
+            <div class="dpad-mid">
+              <button type="button" class="dpad-btn" data-2048-dir="left" aria-label="Slide left">◀</button>
+              <button type="button" class="dpad-btn" data-2048-dir="down" aria-label="Slide down">▼</button>
+              <button type="button" class="dpad-btn" data-2048-dir="right" aria-label="Slide right">▶</button>
+            </div>
+          </div>
+          <p class="game-hint">Use Arrow keys / WASD, swipe the grid, or tap arrows to merge mochi treats!</p>
+        </div>
+
+        <!-- GAME 3: MOCHI MEMORY MATCH -->
+        <div id="gamePaneMemory" class="game-pane" hidden role="tabpanel" aria-labelledby="pickMemoryBtn">
+          <div class="game-hud">
+            <div class="game-hud-stats">
+              <span class="hud-chip">Moves: <strong id="memMoves">0</strong></span>
+              <span class="hud-chip">Time: <strong id="memTime">00:00</strong></span>
+              <span class="hud-chip">Pairs: <strong id="memPairs">0/8</strong></span>
+              <span class="hud-chip">Best: <strong id="memBest">—</strong> 🏆</span>
+            </div>
+            <div class="game-hud-actions">
+              <button id="memRestartBtn" class="mini-pill-btn accent" type="button">🔀 New Shuffle</button>
+            </div>
+          </div>
+
+          <div class="memory-stage-wrap">
+            <div id="memoryGrid" class="memory-grid" aria-label="Mochi Memory Match cards"></div>
+            <div id="memOverlay" class="game-overlay" hidden>
+              <div class="overlay-badge" id="memOverlayBadge" hidden>✨ NEW BEST!</div>
+              <h3 id="memOverlayTitle">🎉 All 8 Pairs Matched!</h3>
+              <p id="memOverlayText">Score: 0 • 0 moves in 00:00</p>
+              <button id="memOverlayBtn" class="next-quote-btn overlay-cta" type="button">🔀 Play Again</button>
+            </div>
+          </div>
+          <p class="game-hint">Flip cards to match all 8 cozy pairs in the fewest moves &amp; fastest time!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HIGH SCORES & HISTORY -->
+    <section id="viewScores" class="app-view scores-view" hidden role="tabpanel" aria-labelledby="navScoresBtn">
+      <div class="scores-shell">
+        <div class="scores-hero-head">
+          <div>
+            <h2>🏆 Hall of Cozy Fame</h2>
+            <p class="games-sub">Your permanent Personal Bests &amp; recent break-game runs (saved locally &amp; in JSON backups)</p>
+          </div>
+        </div>
+
+        <!-- Personal Best Trophy Cards -->
+        <div class="trophy-grid" id="trophyGrid">
+          <article class="trophy-card" data-trophy="snake">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🐍</span>
+              <span class="trophy-tag">Mochi Snake</span>
+            </div>
+            <div class="trophy-score" id="pbSnakeScore">—</div>
+            <p class="trophy-meta" id="pbSnakeMeta">No runs recorded yet</p>
+          </article>
+
+          <article class="trophy-card" data-trophy="2048">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🍡</span>
+              <span class="trophy-tag">Mochi 2048</span>
+            </div>
+            <div class="trophy-score" id="pb2048Score">—</div>
+            <p class="trophy-meta" id="pb2048Meta">No runs recorded yet</p>
+          </article>
+
+          <article class="trophy-card" data-trophy="memory">
+            <div class="trophy-top">
+              <span class="trophy-icon" aria-hidden="true">🃏</span>
+              <span class="trophy-tag">Memory Match</span>
+            </div>
+            <div class="trophy-score" id="pbMemoryScore">—</div>
+            <p class="trophy-meta" id="pbMemoryMeta">No runs recorded yet</p>
+          </article>
+        </div>
+
+        <!-- Hidden Mystery Codex (Easter Egg Discovery Tracker) -->
+        <div class="history-card mystery-codex-card" id="mysteryCodexCard">
+          <div class="history-header">
+            <div>
+              <h3>🔮 Mystery Discoveries <span class="tasks-counter" id="mysteryCodexCount">0 / 5</span></h3>
+              <p class="games-sub">Uncover whimsical secrets hidden around Mochi Pomo ✨</p>
+            </div>
+          </div>
+          <div id="mysteryCodexGrid" class="codex-grid" aria-live="polite"></div>
+        </div>
+
+        <!-- Score History Log Card -->
+        <div class="history-card">
+          <div class="history-header">
+            <h3>📜 Score History</h3>
+            <div class="history-controls">
+              <div class="filter-pills" id="historyFilterPills" role="group" aria-label="Filter score history by game">
+                <button type="button" class="filter-pill active" data-hfilter="all">All</button>
+                <button type="button" class="filter-pill" data-hfilter="snake">🐍 Snake</button>
+                <button type="button" class="filter-pill" data-hfilter="2048">🍡 2048</button>
+                <button type="button" class="filter-pill" data-hfilter="memory">🃏 Memory</button>
+              </div>
+
+              <div class="clear-history-wrap">
+                <button id="clearHistoryBtn" class="danger-mini-btn" type="button">🗑️ Clear History</button>
+                <div id="confirmClearWrap" class="confirm-clear-wrap" hidden>
+                  <span class="confirm-label">Clear all?</span>
+                  <button id="confirmClearYes" class="danger-mini-btn solid" type="button">Yes, clear</button>
+                  <button id="confirmClearNo" class="mini-pill-btn" type="button">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ul id="scoreHistoryList" class="score-history-list" aria-live="polite"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: COZY PLANNER (Countdowns + Monthly Calendar + Hourly Time-Blocking) -->
+    <section id="viewPlanner" class="app-view planner-view" hidden role="tabpanel" aria-labelledby="navPlannerBtn">
+      <!-- 1. Custom Future Event Countdowns Panel -->
+      <div class="planner-card countdowns-panel">
+        <div class="planner-card-head">
+          <div>
+            <h2>⏳ Upcoming Countdowns</h2>
+            <p class="games-sub">Live countdowns sorted soonest first • Star ⭐ your favorite to pin it up top</p>
+          </div>
+          <button id="addCountdownBtn" class="mini-pill-btn accent" type="button">+ Add Countdown</button>
+        </div>
+
+        <div id="countdownsGrid" class="countdowns-grid" aria-live="off"></div>
+      </div>
+
+      <!-- 2 & 3. Two-Column Calendar + Hourly Day Schedule -->
+      <div class="planner-grid">
+        <!-- Left: Interactive Monthly Calendar + Selected Day Events -->
+        <div class="planner-card calendar-panel">
+          <div class="planner-card-head">
+            <h2 id="calMonthLabel">December 2026</h2>
+            <div class="cal-nav-controls">
+              <button id="calPrevBtn" class="icon-btn small" type="button" aria-label="Previous month" title="Previous month">‹</button>
+              <button id="calTodayBtn" class="mini-pill-btn" type="button" title="Jump to Today">Today</button>
+              <button id="calNextBtn" class="icon-btn small" type="button" aria-label="Next month" title="Next month">›</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div id="calGrid" class="cal-grid" role="grid" aria-label="Monthly calendar"></div>
+
+          <div class="cal-day-drawer">
+            <div class="cal-day-head">
+              <h3 id="calSelectedDateLabel">Scheduled for Today</h3>
+              <button id="addCalEventBtn" class="mini-pill-btn accent" type="button">+ Add Event</button>
+            </div>
+            <ul id="calDayEventsList" class="cal-events-list" aria-live="polite"></ul>
+          </div>
+        </div>
+
+        <!-- Right: Custom Day Hourly Schedule (Time-Blocking) -->
+        <div class="planner-card schedule-panel">
+          <div class="planner-card-head">
+            <div>
+              <h2>⏰ Day Schedule</h2>
+              <p class="games-sub" id="scheduleDateLabel">Today • Time-block your day</p>
+            </div>
+            <button id="addTimeBlockBtn" class="mini-pill-btn accent" type="button">+ Add Time Block</button>
+          </div>
+
+          <div class="schedule-range-bar">
+            <label class="hour-select-wrap">
+              <span>Start:</span>
+              <select id="scheduleStartHour" aria-label="Schedule start hour"></select>
+            </label>
+            <label class="hour-select-wrap">
+              <span>End:</span>
+              <select id="scheduleEndHour" aria-label="Schedule end hour"></select>
+            </label>
+            <span class="schedule-tip">Click any hour to add a block ✨</span>
+          </div>
+
+          <div class="hourly-timeline-scroll" id="hourlyTimelineScroll">
+            <div class="hourly-timeline" id="hourlyTimeline">
+              <div id="currentTimeLine" class="current-time-line" hidden aria-hidden="true">
+                <span class="time-line-dot"></span>
+              </div>
+              <div id="hourlySlotsHost" class="hourly-slots-host"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sleek Corner Digital World Clock (Fixed Corner on Desktop, Docked Inline above Footer on Mobile/Tablet) -->
+    <div id="worldClockWidget" class="world-clock-widget" data-pos="bottom-right">
+      <button
+        id="worldClockPill"
+        class="world-clock-pill"
+        type="button"
+        aria-expanded="false"
+        aria-controls="worldClockPopover"
+        aria-label="Digital World Clock — click to customize time zones"
+        title="Click to customize World Clock & time zones"
+      >
+        <span class="wc-globe" aria-hidden="true">🌐</span>
+        <span id="worldClockRows" class="wc-rows"></span>
+      </button>
+
+      <!-- Click-to-Customize Time Zone Popover -->
+      <div id="worldClockPopover" class="world-clock-popover" hidden role="dialog" aria-label="Customize World Clock">
+        <div class="wc-pop-head">
+          <h3>🌐 World Clock</h3>
+          <button id="closeClockPopBtn" class="icon-btn small" type="button" aria-label="Close World Clock settings">✕</button>
+        </div>
+
+        <!-- Display & Format Toggles -->
+        <div class="wc-toggle-grid" role="group" aria-label="Clock display options">
+          <button type="button" id="wcToggleUtc" class="wc-opt-chip active" aria-pressed="true">UTC</button>
+          <button type="button" id="wcToggleLocal" class="wc-opt-chip active" aria-pressed="true">Local</button>
+          <button type="button" id="wcToggleDate" class="wc-opt-chip active" aria-pressed="true">Date (Mon D)</button>
+          <button type="button" id="wcToggleWeekday" class="wc-opt-chip" aria-pressed="false">Weekday</button>
+          <button type="button" id="wcToggle12h" class="wc-opt-chip" aria-pressed="false">12-Hour</button>
+          <button type="button" id="wcToggleSeconds" class="wc-opt-chip" aria-pressed="false">Seconds</button>
+        </div>
+
+        <!-- Quick-Pick Popular Cities -->
+        <div class="wc-section">
+          <div class="wc-section-head">
+            <span>Quick-Pick Zones</span>
+            <span id="wcCustomCount" class="tasks-counter">0 / 4</span>
+          </div>
+          <div class="wc-quick-picks" id="wcQuickPicks">
+            <button type="button" class="wc-quick-chip" data-tz="Asia/Manila" data-label="Manila">🇵🇭 Manila</button>
+            <button type="button" class="wc-quick-chip" data-tz="Asia/Tokyo" data-label="Tokyo">🇯🇵 Tokyo</button>
+            <button type="button" class="wc-quick-chip" data-tz="Asia/Seoul" data-label="Seoul">🇰🇷 Seoul</button>
+            <button type="button" class="wc-quick-chip" data-tz="Europe/London" data-label="London">🇬🇧 London</button>
+            <button type="button" class="wc-quick-chip" data-tz="America/New_York" data-label="New York">🇺🇸 New York</button>
+            <button type="button" class="wc-quick-chip" data-tz="America/Los_Angeles" data-label="LA">🌴 LA</button>
+          </div>
+        </div>
+
+        <!-- Searchable Full IANA Time Zone Selector -->
+        <form id="wcAddZoneForm" class="wc-add-form" autocomplete="off">
+          <input
+            id="wcZoneSearch"
+            type="text"
+            placeholder="Search IANA time zone (e.g. UTC, Europe/Monaco, Tokyo)..."
+            aria-label="Search IANA time zones"
+          />
+          <select id="wcZoneSelect" aria-label="Select IANA time zone"></select>
+          <div class="wc-label-row">
+            <input
+              id="wcCustomLabelInput"
+              type="text"
+              maxlength="16"
+              placeholder="Custom label (e.g. Home, F1 Track, JST)"
+              aria-label="Optional custom label for time zone"
+            />
+            <button id="wcAddZoneBtn" class="mini-pill-btn accent" type="submit">+ Add</button>
+          </div>
+        </form>
+
+        <!-- Added Custom Zones (Reorder / Delete) -->
+        <ul id="wcCustomList" class="wc-custom-list" aria-live="polite"></ul>
+      </div>
+    </div>
+
+    <div class="footer-hint" aria-label="Keyboard shortcuts">
+      <span>Space: start/pause</span>
+      <span aria-hidden="true">•</span>
+      <span>R: reset</span>
+      <span aria-hidden="true">•</span>
+      <span>M: Lo-Fi</span>
+      <span aria-hidden="true">•</span>
+      <span>P: Plot-Bunny</span>
+      <span aria-hidden="true">•</span>
+      <span>S: Tips</span>
+      <span aria-hidden="true">•</span>
+      <span>D: dark mode</span>
+    </div>
+
+    <!-- Optional Cozy Sponsor / Indie Pick Hook (invisible by default; toggled via SITE_CONFIG.sponsor.enabled) -->
+    <div id="cozySponsorBar" class="cozy-sponsor-bar" hidden aria-label="Cozy indie pick">
+      <span id="sponsorBadge" class="sponsor-badge">✨ Cozy Pick</span>
+      <span id="sponsorText" class="sponsor-text"></span>
+      <a id="sponsorLink" class="sponsor-cta" href="#" target="_blank" rel="noopener noreferrer">Visit →</a>
+    </div>
+
+    <!-- Minimal Cozy Indie Footer -->
+    <footer id="indieFooter" class="indie-footer" aria-label="Site credit and links">
+      <span id="footerCredit" class="indie-credit">Crafted with ☕ &amp; ✨ by Brexie · v1.0</span>
+      <div class="indie-actions">
+        <button id="coffeeBtn" class="indie-pill coffee-pill" type="button" aria-label="Buy Brexie an Iced Coffee">
+          ☕ Buy an Iced Coffee
+        </button>
+        <button id="privacyBtn" class="indie-link-btn" type="button" aria-label="Privacy and Offline-First info">
+          🔒 Privacy
+        </button>
+        <button id="shareBtn" class="indie-link-btn" type="button" aria-label="Copy Mochi Pomo link to share">
+          🔗 Share
+        </button>
+        <a id="feedbackLink" class="indie-link-btn" href="#" target="_blank" rel="noopener noreferrer">
+          💌 Feedback
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Collapsible "Plot-Bunny" Scratchpad Drawer (Left Edge) -->
+  <div id="scratchpadBackdrop" class="sidebar-backdrop" hidden aria-hidden="true"></div>
+  <aside
+    id="scratchpadDrawer"
+    class="cozy-sidebar left-drawer"
+    aria-label="Plot-Bunny Brain-Dump Scratchpad"
+    aria-hidden="true"
+  >
+    <div class="sidebar-header">
+      <div class="sidebar-title-wrap">
+        <span class="sidebar-badge" aria-hidden="true">🐇</span>
+        <div>
+          <h2>Plot-Bunny Pad</h2>
+          <p class="sidebar-sub">catch wild thoughts mid-sprint</p>
+        </div>
+      </div>
+      <button id="closeScratchpadBtn" class="icon-btn small" type="button" aria-label="Close Plot-Bunny scratchpad" title="Hide scratchpad">
+        ✕
+      </button>
+    </div>
+
+    <!-- Quick Tag Stamping Row -->
+    <div class="bunny-tag-row" role="group" aria-label="Select plot-bunny tag">
+      <button type="button" class="bunny-tag-chip active" data-btag="📖 Story Twist">📖 Story Twist</button>
+      <button type="button" class="bunny-tag-chip" data-btag="🌙 2 AM Question">🌙 2 AM Question</button>
+      <button type="button" class="bunny-tag-chip" data-btag="🔬 Research Note">🔬 Research</button>
+    </div>
+
+    <!-- Auto-Saving Brain-Dump Textarea -->
+    <div class="scratchpad-editor-wrap">
+      <textarea
+        id="scratchpadText"
+        class="scratchpad-textarea"
+        placeholder="Jot down a sudden plot twist, wild 2 AM question, or stray research note without breaking focus... (auto-saved!)"
+        aria-label="Plot-Bunny scratchpad notes"
+      ></textarea>
+      <div class="scratchpad-meta">
+        <span id="scratchpadStatus" class="scratchpad-status">✓ Auto-saved</span>
+        <span id="scratchpadCount" class="scratchpad-count">0 words</span>
+      </div>
+    </div>
+
+    <!-- Scratchpad Quick Actions -->
+    <div class="scratchpad-actions">
+      <button id="catchBunnyBtn" class="next-quote-btn" type="button" title="Save current draft as a tagged Plot-Bunny card below">
+        🐇 Catch Bunny
+      </button>
+      <button id="copyScratchpadBtn" class="copy-quote-btn" type="button" title="Copy scratchpad text">
+        📋 Copy
+      </button>
+      <button id="clearScratchpadBtn" class="copy-quote-btn" type="button" title="Clear draft text">
+        🧹
+      </button>
+    </div>
+
+    <!-- Captured Plot-Bunnies Archive -->
+    <div class="caught-bunnies-section">
+      <div class="caught-header">
+        <span>✨ Caught Plot-Bunnies</span>
+        <span id="caughtCount" class="tasks-counter">0</span>
+      </div>
+      <ul id="caughtBunniesList" class="caught-bunnies-list" aria-live="polite"></ul>
+    </div>
+  </aside>
+
+  <!-- Sleek Toggleable Side Panel (Focus Tips & Daily Positivity Quotes) -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" hidden aria-hidden="true"></div>
+  <aside
+    id="cozySidebar"
+    class="cozy-sidebar"
+    aria-label="Focus Tips and Daily Positivity Quotes"
+    aria-hidden="true"
+  >
+    <div class="sidebar-header">
+      <div class="sidebar-title-wrap">
+        <span class="sidebar-badge" aria-hidden="true">🌸</span>
+        <div>
+          <h2>Cozy Corner</h2>
+          <p class="sidebar-sub">gentle tips &amp; daily sparkles</p>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="icon-btn small" type="button" aria-label="Close side panel" title="Hide side panel">
+        ✕
+      </button>
+    </div>
+
+    <!-- Panel Tabs -->
+    <div class="sidebar-tabs" role="tablist" aria-label="Cozy Corner sections">
+      <button
+        id="tabTipsBtn"
+        class="sidebar-tab active"
+        type="button"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panelFocusTips"
+        data-panel="tips"
+      >
+        💡 Focus Tips
+      </button>
+      <button
+        id="tabQuotesBtn"
+        class="sidebar-tab"
+        type="button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panelDailyQuotes"
+        data-panel="quotes"
+      >
+        ✨ Daily Positivity Quotes
+      </button>
+    </div>
+
+    <!-- Scrollable Panel Body -->
+    <div class="sidebar-body">
+      <!-- Section 1: Focus Tips -->
+      <section id="panelFocusTips" class="sidebar-pane active" role="tabpanel" aria-labelledby="tabTipsBtn">
+        <p class="pane-intro">Soft, science-backed habits to make every Pomodoro feel calm and doable:</p>
+        <ul class="tips-list" id="tipsList">
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">🍅</span>
+            <div class="tip-content">
+              <h3>Protect One Tiny Sprint</h3>
+              <p>Pin a single task with 🎯 for the next 25 minutes. Single-tasking saves your energy and makes starting way lighter.</p>
+            </div>
+          </li>
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">📱</span>
+            <div class="tip-content">
+              <h3>Tuck Your Phone Away</h3>
+              <p>Place your phone face-down or slightly out of reach during Focus mode—save scrolling as a cozy Break treat.</p>
+            </div>
+          </li>
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">🍵</span>
+            <div class="tip-content">
+              <h3>Honor Your 5-Min Breaks</h3>
+              <p>Look away from your screen, roll your shoulders, and sip water so your brain resets cleanly for the next sprint.</p>
+            </div>
+          </li>
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">🎧</span>
+            <div class="tip-content">
+              <h3>Anchor with Soft Lo-Fi</h3>
+              <p>Toggle <strong>Sync Focus</strong> on the Lo-Fi Radio so gentle chords automatically cue your mind into flow state.</p>
+            </div>
+          </li>
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">📝</span>
+            <div class="tip-content">
+              <h3>Park Stray Thoughts</h3>
+              <p>When a random to-do pops up mid-sprint, drop it into your Cozy To-Do List and jump right back in without losing flow.</p>
+            </div>
+          </li>
+          <li class="tip-card">
+            <span class="tip-icon" aria-hidden="true">🌙</span>
+            <div class="tip-content">
+              <h3>Take the Full Long Break</h3>
+              <p>After 4 pomos, enjoy your full 15-minute recharge—rest is what keeps your momentum sustainable all day.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Section 2: Daily Positivity Quotes -->
+      <section id="panelDailyQuotes" class="sidebar-pane" role="tabpanel" aria-labelledby="tabQuotesBtn" hidden>
+        <div class="quote-spotlight" id="quoteSpotlight">
+          <div class="quote-top-row">
+            <span class="quote-tag" id="quoteTag">Gentle Reminder</span>
+            <span class="quote-index" id="quoteIndex">1 / 16</span>
+          </div>
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <blockquote class="quote-text" id="quoteText">
+            Small, gentle steps taken consistently bloom into something extraordinary.
+          </blockquote>
+          <p class="quote-author" id="quoteAuthor">— Cozy Desk Note</p>
+
+          <div class="quote-actions">
+            <button id="nextQuoteBtn" class="next-quote-btn" type="button">
+              <span class="shuffle-icon" aria-hidden="true">🔀</span>
+              <span>Next Quote</span>
+            </button>
+            <button id="copyQuoteBtn" class="copy-quote-btn" type="button" title="Copy quote to clipboard">
+              📋 Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="affirmation-card">
+          <div class="affirmation-header">
+            <span>🌷 Today's Soft Mantra</span>
+          </div>
+          <p id="dailyMantra">You don't have to finish everything at once—just show up kindly for this one sprint.</p>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Timer Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">⚙️ Timer Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn small" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <div class="setting-grid">
+          <label class="setting-field">
+            <span>🍅 Focus (min)</span>
+            <input id="focusMinInput" type="number" min="1" max="120" value="25" required />
+          </label>
+          <label class="setting-field">
+            <span>🍵 Short Break</span>
+            <input id="shortMinInput" type="number" min="1" max="60" value="5" required />
+          </label>
+          <label class="setting-field">
+            <span>🌙 Long Break</span>
+            <input id="longMinInput" type="number" min="1" max="90" value="15" required />
+          </label>
+        </div>
+
+        <label class="toggle-row">
+          <span>Auto-start breaks &amp; next focus</span>
+          <input id="autoStartInput" type="checkbox" />
+          <span class="mini-toggle" aria-hidden="true"></span>
+        </label>
+
+        <!-- Custom Name Personalization Toggle -->
+        <div class="name-pref-box">
+          <label class="toggle-row compact">
+            <span>💌 Have Mochi call me by name</span>
+            <input id="useCustomNameInput" type="checkbox" />
+            <span class="mini-toggle" aria-hidden="true"></span>
+          </label>
+          <div id="customNameRow" class="custom-name-row" hidden>
+            <input
+              id="userNameInput"
+              type="text"
+              maxlength="24"
+              placeholder="Your name or cute nickname..."
+              aria-label="Your name for Mochi Pomo"
+            />
+          </div>
+        </div>
+
+        <!-- Focus & Distractions Controls -->
+        <div class="backup-pwa-box focus-distractions-box">
+          <div class="backup-pwa-head">
+            <span>🧘 Focus &amp; Distractions</span>
+          </div>
+
+          <label class="toggle-row compact">
+            <span>Auto-Zen on Focus Start</span>
+            <input id="autoZenInput" type="checkbox" />
+            <span class="mini-toggle" aria-hidden="true"></span>
+          </label>
+
+          <div class="egg-pref-row">
+            <label class="toggle-row compact">
+              <span>✨ Whimsical Easter Eggs</span>
+              <input id="easterEggsToggle" type="checkbox" checked />
+              <span class="mini-toggle" aria-hidden="true"></span>
+            </label>
+            <button type="button" id="testSpawnEggBtn" class="egg-test-btn" title="Trigger a random ambient Easter egg spawn for testing">
+              🧪 Test Spawn
+            </button>
+          </div>
+
+          <label class="toggle-row compact">
+            <span>Calm Background / Reduced Motion</span>
+            <input id="calmModeInput" type="checkbox" />
+            <span class="mini-toggle" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <!-- World Clock Corner Position & Zen Visibility -->
+        <div class="backup-pwa-box focus-distractions-box">
+          <div class="backup-pwa-head">
+            <span>🌐 Digital World Clock</span>
+          </div>
+
+          <label class="wc-pos-row">
+            <span>Corner Position</span>
+            <select id="clockPositionSelect" aria-label="World Clock corner position">
+              <option value="bottom-right">Bottom-Right</option>
+              <option value="bottom-left">Bottom-Left</option>
+              <option value="top-right">Top-Right</option>
+              <option value="hidden">Hidden</option>
+            </select>
+          </label>
+
+          <label class="toggle-row compact">
+            <span>Keep World Clock visible in Zen Mode</span>
+            <input id="zenShowClockInput" type="checkbox" />
+            <span class="mini-toggle" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <!-- JSON Backup & Offline PWA Section -->
+        <div class="backup-pwa-box">
+          <div class="backup-pwa-head">
+            <span>💾 Backup &amp; Offline App</span>
+            <span id="pwaStatusBadge" class="pwa-status-badge">Offline Ready</span>
+          </div>
+          <div class="backup-btn-row">
+            <button type="button" id="exportBackupBtn" class="mini-pill-btn" title="Download full JSON backup">
+              ⬇️ Export JSON
+            </button>
+            <button type="button" id="importBackupBtn" class="mini-pill-btn" title="Restore from JSON backup">
+              ⬆️ Import JSON
+            </button>
+            <input id="importBackupInput" type="file" accept="application/json,.json" hidden />
+            <button type="button" id="installPwaBtn" class="mini-pill-btn accent" hidden title="Install Mochi Pomo as a desktop app">
+              📲 Install App
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="resetDefaultsBtn" class="ghost-btn">Restore Defaults</button>
+          <button type="submit" class="save-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create / Customize To-Do List Modal -->
+  <div id="listModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="listModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="listModalTitle">✨ Create Cozy List</h2>
+        <button id="closeListModalBtn" class="icon-btn small" type="button" aria-label="Close list editor">✕</button>
+      </div>
+
+      <form id="listModalForm" class="settings-form">
+        <label class="setting-field full-width">
+          <span>List Name</span>
+          <input id="listNameInput" type="text" maxlength="28" placeholder="e.g. Hot Girl Study, Self-Care..." required />
+        </label>
+
+        <div class="setting-field full-width">
+          <span>Pick a Cute Icon</span>
+          <div class="emoji-picker-grid" id="emojiPickerGrid">
+            <button type="button" class="emoji-opt active" data-emoji="🍓">🍓</button>
+            <button type="button" class="emoji-opt" data-emoji="🎀">🎀</button>
+            <button type="button" class="emoji-opt" data-emoji="☁️">☁️</button>
+            <button type="button" class="emoji-opt" data-emoji="🍵">🍵</button>
+            <button type="button" class="emoji-opt" data-emoji="🌙">🌙</button>
+            <button type="button" class="emoji-opt" data-emoji="🌸">🌸</button>
+            <button type="button" class="emoji-opt" data-emoji="🧸">🧸</button>
+            <button type="button" class="emoji-opt" data-emoji="📚">📚</button>
+            <button type="button" class="emoji-opt" data-emoji="💌">💌</button>
+            <button type="button" class="emoji-opt" data-emoji="🦋">🦋</button>
+            <button type="button" class="emoji-opt" data-emoji="🎧">🎧</button>
+            <button type="button" class="emoji-opt" data-emoji="✨">✨</button>
+          </div>
+        </div>
+
+        <div class="setting-field full-width">
+          <span>Pastel Theme Color</span>
+          <div class="color-swatch-row" id="colorSwatchRow">
+            <button type="button" class="color-swatch swatch-rose active" data-color="rose" aria-label="Strawberry Rose"></button>
+            <button type="button" class="color-swatch swatch-peach" data-color="peach" aria-label="Warm Peach"></button>
+            <button type="button" class="color-swatch swatch-butter" data-color="butter" aria-label="Honey Butter"></button>
+            <button type="button" class="color-swatch swatch-matcha" data-color="matcha" aria-label="Matcha Mint"></button>
+            <button type="button" class="color-swatch swatch-sky" data-color="sky" aria-label="Baby Sky"></button>
+            <button type="button" class="color-swatch swatch-lavender" data-color="lavender" aria-label="Dreamy Lavender"></button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="deleteListBtn" class="danger-ghost-btn" hidden>Delete List</button>
+          <button type="submit" id="saveListBtn" class="save-btn">Create List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Mochi "Dress to Impress" Wardrobe Modal -->
+  <div id="wardrobeModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="wardrobeTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="wardrobeTitle">👗 Mochi Dress to Impress</h2>
+          <p class="modal-sub" id="wardrobeProgressText">Finish focus sprints to unlock iconic fits!</p>
+        </div>
+        <button id="closeWardrobeBtn" class="icon-btn small" type="button" aria-label="Close wardrobe">✕</button>
+      </div>
+
+      <div class="wardrobe-top-bar">
+        <span class="lifetime-pill">🍓 Total Sprints: <strong id="lifetimePomosText">0</strong></span>
+        <label class="tryon-toggle" title="Try on any locked outfit right away!">
+          <input id="tryOnModeInput" type="checkbox" />
+          <span class="mini-toggle" aria-hidden="true"></span>
+          <span>✨ Runway Try-On</span>
+        </label>
+      </div>
+
+      <div id="wardrobeGrid" class="wardrobe-grid"></div>
+    </div>
+  </div>
+
+  <!-- Neighborhood Cat Album Modal -->
+  <div id="catAlbumModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="catAlbumTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="catAlbumTitle">🐱 Neighborhood Cat Album</h2>
+          <p class="modal-sub">Finish a 4-pomo cycle to attract a stray cat visitor &amp; feed it tuna!</p>
+        </div>
+        <button id="closeCatAlbumBtn" class="icon-btn small" type="button" aria-label="Close cat album">✕</button>
+      </div>
+
+      <div class="wardrobe-top-bar">
+        <span class="lifetime-pill">🐟 Tuna Fed: <strong id="totalTunaText">0</strong> • Cats: <strong id="catsFoundText">0/6</strong></span>
+        <button id="summonCatBtn" class="mini-pill-btn accent" type="button" title="Shake a tuna can to call a stray cat onto your desk!">
+          🐟 Shake Tuna Can
+        </button>
+      </div>
+
+      <div id="catAlbumGrid" class="cat-album-grid"></div>
+    </div>
+  </div>
+
+  <!-- Stray Cat Desk Visitor (Wanders into corner after a 4-pomo cycle!) -->
+  <div id="strayCatVisitor" class="stray-cat-visitor" hidden aria-live="polite">
+    <div class="cat-speech-bubble" id="catSpeechBubble">meow? tap to feed 🐟</div>
+    <button id="strayCatBtn" class="stray-cat-btn" type="button" aria-label="Feed tuna to stray desk cat">
+      <span class="tuna-treat" id="tunaTreat" aria-hidden="true">🐟</span>
+      <span class="cat-hearts" id="catHearts" aria-hidden="true">💕</span>
+      <div id="strayCatSvgHost" class="stray-cat-svg-host"></div>
+    </button>
+  </div>
+
+  <!-- 5-Minute Break Roulette Modal -->
+  <div id="rouletteModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="rouletteTitle">
+    <div class="modal-card modal-roulette">
+      <div class="modal-header">
+        <div>
+          <h2 id="rouletteTitle">🎡 5-Minute Break Roulette</h2>
+          <p class="modal-sub">Skip the doomscroll — spin for a tiny cozy reset!</p>
+        </div>
+        <button id="closeRouletteBtn" class="icon-btn small" type="button" aria-label="Close Break Roulette">✕</button>
+      </div>
+
+      <div class="wheel-stage">
+        <div class="wheel-pointer" aria-hidden="true">▼</div>
+        <div class="wheel-spinner-wrap" id="rouletteWheelWrap">
+          <svg id="rouletteWheelSvg" class="roulette-wheel-svg" viewBox="0 0 260 260" width="236" height="236" aria-hidden="true"></svg>
+        </div>
+      </div>
+
+      <div class="roulette-result-box" id="rouletteResultBox" aria-live="polite">
+        <span class="roulette-result-emoji" id="rouletteResultEmoji">✨</span>
+        <p class="roulette-result-text" id="rouletteResultText">Hit Spin to pick your anti-doomscroll break quest!</p>
+      </div>
+
+      <button id="spinWheelBtn" class="next-quote-btn spin-cta-btn" type="button">
+        <span>🎡</span>
+        <span>Spin Break Wheel!</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- In-Page Floating Mini-Timer Dock (Fallback when OS PiP is unavailable) -->
+  <div id="miniTimerDock" class="mini-timer-dock" hidden role="region" aria-label="Floating Mini-Timer">
+    <div class="mini-dock-top">
+      <span class="mini-dock-mode" id="miniDockMode">🍅 Focus</span>
+      <button id="closeMiniDockBtn" class="mini-dock-close" type="button" aria-label="Close floating mini-timer">✕</button>
+    </div>
+    <div class="mini-dock-time" id="miniDockTime">25:00</div>
+    <div class="mini-dock-bar">
+      <div class="mini-dock-fill" id="miniDockFill"></div>
+    </div>
+    <div class="mini-dock-controls">
+      <button id="miniDockStartPause" class="mini-dock-btn primary" type="button">▶ Start</button>
+      <button id="miniDockReset" class="mini-dock-btn" type="button" aria-label="Reset timer">↺</button>
+    </div>
+  </div>
+
+  <!-- Offscreen Canvas & Video for Universal Video Picture-in-Picture -->
+  <canvas id="pipCanvas" width="380" height="220" hidden aria-hidden="true"></canvas>
+  <video id="pipVideo" muted playsinline hidden aria-hidden="true"></video>
+
+  <!-- Beginner Pomodoro Tutorial Modal ("How to Pomo") -->
+  <div id="guideModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card modal-guide">
+      <div class="modal-header">
+        <div>
+          <h2 id="guideTitle">🍓 How to Pomo</h2>
+          <p class="modal-sub">A tiny cozy guide for Pomodoro beginners</p>
+        </div>
+        <button id="closeGuideBtn" class="icon-btn small" type="button" aria-label="Close beginner guide">✕</button>
+      </div>
+
+      <div class="guide-cards-stage" id="guideCardsStage">
+        <!-- Step 1 -->
+        <article class="guide-step-card active" data-step="0">
+          <div class="guide-visual rhythm-visual" aria-hidden="true">
+            <div class="rhythm-pill focus-p">🍅 25m Focus</div>
+            <span class="rhythm-arrow">→</span>
+            <div class="rhythm-pill short-p">🍵 5m Break</div>
+            <span class="rhythm-arrow">×4 →</span>
+            <div class="rhythm-pill long-p">🌙 15m Rest</div>
+          </div>
+          <h3>1. Follow the Cozy 25 / 5 / 15 Rhythm</h3>
+          <p>Work gently on <strong>one thing for 25 minutes</strong>, then take a guilt-free <strong>5-minute Short Break</strong>. After 4 focus sprints, treat yourself to a full <strong>15-minute Long Break</strong> to recharge.</p>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="guide-step-card" data-step="1" hidden>
+          <div class="guide-visual task-visual" aria-hidden="true">
+            <div class="mini-mock-row">
+              <span class="mock-check">✓</span>
+              <span>Read 1 chapter</span>
+              <span class="mock-pin">🎯 Pinned</span>
+            </div>
+            <div class="mini-mock-banner">🎯 Focusing on: Read 1 chapter (1/2 🍅)</div>
+          </div>
+          <h3>2. Add &amp; Pin Your Cozy Tasks</h3>
+          <p>Organize goals into custom color-coded lists in <strong>Cozy To-Do Lists</strong>. Tap <strong>🎯</strong> on any task to pin it straight onto your timer card—Mochi automatically counts your completed pomos on it!</p>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="guide-step-card" data-step="2" hidden>
+          <div class="guide-visual lofi-visual" aria-hidden="true">
+            <div class="mock-station">☕ Winter Cocoa • 🌧️ Rain • 🔥 Fireplace</div>
+            <div class="mock-sync-pill">✨ Sync Focus: ON</div>
+          </div>
+          <h3>3. Soft Lo-Fi Radio &amp; Sync Focus</h3>
+          <p>Pick a chill station (like <strong>Strawberry Tea</strong>, <strong>Iced Black Coffee</strong>, or <strong>Winter Cocoa</strong>), layer Rain, Vinyl, or Fireplace crackle, and toggle <strong>✨ Sync Focus</strong> so your music plays automatically when your sprint starts.</p>
+        </article>
+
+        <!-- Step 4 -->
+        <article class="guide-step-card" data-step="3" hidden>
+          <div class="guide-visual tips-visual" aria-hidden="true">
+            <span class="mock-tip-badge">🐇 Plot-Bunny Pad</span>
+            <span class="mock-tip-badge">🎡 Break Wheel</span>
+            <span class="mock-tip-badge">🎮 Break Games</span>
+          </div>
+          <h3>4. Cozy Anti-Burnout Tips</h3>
+          <p>Park sudden distractions in the <strong>🐇 Plot-Bunny</strong> scratchpad instead of context-switching, spin <strong>🎡 Break Wheel</strong> or play a quick Mini-Game on breaks, and remember: showing up kindly beats perfection every time!</p>
+        </article>
+      </div>
+
+      <!-- Progress Dots -->
+      <div class="guide-dots" id="guideDots" role="tablist" aria-label="Tutorial steps">
+        <button type="button" class="guide-dot active" data-step-dot="0" aria-label="Step 1: Pomodoro Rhythm" aria-selected="true"></button>
+        <button type="button" class="guide-dot" data-step-dot="1" aria-label="Step 2: Tasks and Pinning" aria-selected="false"></button>
+        <button type="button" class="guide-dot" data-step-dot="2" aria-label="Step 3: Soft Lo-Fi Radio" aria-selected="false"></button>
+        <button type="button" class="guide-dot" data-step-dot="3" aria-label="Step 4: Anti-Burnout Tips" aria-selected="false"></button>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div class="guide-footer">
+        <button id="guideBackBtn" class="ghost-btn" type="button" disabled>← Back</button>
+        <button id="guideNextBtn" class="save-btn" type="button">Next →</button>
+        <button id="guideDoneBtn" class="save-btn" type="button" hidden>Got it, let's focus! 🍓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Planner Modal 1: Add / Edit Event Countdown -->
+  <div id="countdownModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="countdownModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="countdownModalTitle">⏳ New Countdown</h2>
+        <button id="closeCountdownModalBtn" class="icon-btn small" type="button" aria-label="Close countdown modal">✕</button>
+      </div>
+      <form id="countdownForm" class="settings-form">
+        <label class="setting-field full-width">
+          <span>Event Title</span>
+          <input id="cdTitleInput" type="text" maxlength="44" placeholder="e.g. Winter Break, Final Exam, Concert..." required />
+        </label>
+        <div class="setting-grid two-col">
+          <label class="setting-field full-width">
+            <span>Target Date</span>
+            <input id="cdDateInput" type="date" required />
+          </label>
+          <label class="setting-field full-width">
+            <span>Target Time</span>
+            <input id="cdTimeInput" type="time" value="09:00" required />
+          </label>
+        </div>
+        <div class="setting-field full-width">
+          <span>Cute Emoji</span>
+          <div class="emoji-picker-grid" id="cdEmojiGrid">
+            <button type="button" class="emoji-opt active" data-cd-emoji="🎄">🎄</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🎓">🎓</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="✈️">✈️</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🎂">🎂</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🎉">🎉</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🍓">🍓</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="📚">📚</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🎀">🎀</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🌙">🌙</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🏎️">🏎️</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="🎵">🎵</button>
+            <button type="button" class="emoji-opt" data-cd-emoji="✨">✨</button>
+          </div>
+        </div>
+        <div class="setting-field full-width">
+          <span>Pastel Color Tag</span>
+          <div class="color-swatch-row" id="cdColorRow">
+            <button type="button" class="color-swatch swatch-rose active" data-cd-color="rose" aria-label="Rose"></button>
+            <button type="button" class="color-swatch swatch-peach" data-cd-color="peach" aria-label="Peach"></button>
+            <button type="button" class="color-swatch swatch-butter" data-cd-color="butter" aria-label="Butter"></button>
+            <button type="button" class="color-swatch swatch-matcha" data-cd-color="matcha" aria-label="Mint"></button>
+            <button type="button" class="color-swatch swatch-sky" data-cd-color="sky" aria-label="Sky"></button>
+            <button type="button" class="color-swatch swatch-lavender" data-cd-color="lavender" aria-label="Lavender"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelCountdownBtn" class="ghost-btn">Cancel</button>
+          <button type="submit" id="saveCountdownBtn" class="save-btn">Save Countdown</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Planner Modal 2: Add / Edit Calendar Event -->
+  <div id="calEventModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="calEventModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="calEventModalTitle">📅 Schedule Event</h2>
+        <button id="closeCalEventModalBtn" class="icon-btn small" type="button" aria-label="Close event modal">✕</button>
+      </div>
+      <form id="calEventForm" class="settings-form">
+        <label class="setting-field full-width">
+          <span>Event Title</span>
+          <input id="evTitleInput" type="text" maxlength="54" placeholder="e.g. Study Group, Coffee Date, Lab Due..." required />
+        </label>
+        <div class="setting-grid two-col">
+          <label class="setting-field full-width">
+            <span>Date</span>
+            <input id="evDateInput" type="date" required />
+          </label>
+          <label class="setting-field full-width">
+            <span>Time (optional)</span>
+            <input id="evTimeInput" type="time" value="14:00" />
+          </label>
+        </div>
+        <div class="setting-field full-width">
+          <span>Color Tag</span>
+          <div class="color-swatch-row" id="evColorRow">
+            <button type="button" class="color-swatch swatch-rose active" data-ev-color="rose" aria-label="Rose"></button>
+            <button type="button" class="color-swatch swatch-peach" data-ev-color="peach" aria-label="Peach"></button>
+            <button type="button" class="color-swatch swatch-butter" data-ev-color="butter" aria-label="Butter"></button>
+            <button type="button" class="color-swatch swatch-matcha" data-ev-color="matcha" aria-label="Mint"></button>
+            <button type="button" class="color-swatch swatch-sky" data-ev-color="sky" aria-label="Sky"></button>
+            <button type="button" class="color-swatch swatch-lavender" data-ev-color="lavender" aria-label="Lavender"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelCalEventBtn" class="ghost-btn">Cancel</button>
+          <button type="submit" id="saveCalEventBtn" class="save-btn">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Planner Modal 3: Add / Edit Hourly Time Block -->
+  <div id="timeBlockModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="timeBlockModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="timeBlockModalTitle">⏰ Add Time Block</h2>
+        <button id="closeTimeBlockModalBtn" class="icon-btn small" type="button" aria-label="Close time block modal">✕</button>
+      </div>
+      <form id="timeBlockForm" class="settings-form">
+        <label class="setting-field full-width">
+          <span>Block Title</span>
+          <input id="tbTitleInput" type="text" maxlength="54" placeholder="e.g. Deep Code Sprint, Read Paper, Lunch..." required />
+        </label>
+        <div class="setting-grid two-col">
+          <label class="setting-field full-width">
+            <span>Start Time</span>
+            <input id="tbStartInput" type="time" value="09:00" required />
+          </label>
+          <label class="setting-field full-width">
+            <span>End Time</span>
+            <input id="tbEndInput" type="time" value="10:00" required />
+          </label>
+        </div>
+        <div class="setting-field full-width">
+          <span>Category Color</span>
+          <div class="color-swatch-row" id="tbColorRow">
+            <button type="button" class="color-swatch swatch-rose active" data-tb-color="rose" aria-label="Rose"></button>
+            <button type="button" class="color-swatch swatch-peach" data-tb-color="peach" aria-label="Peach"></button>
+            <button type="button" class="color-swatch swatch-butter" data-tb-color="butter" aria-label="Butter"></button>
+            <button type="button" class="color-swatch swatch-matcha" data-tb-color="matcha" aria-label="Mint"></button>
+            <button type="button" class="color-swatch swatch-sky" data-tb-color="sky" aria-label="Sky"></button>
+            <button type="button" class="color-swatch swatch-lavender" data-tb-color="lavender" aria-label="Lavender"></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelTimeBlockBtn" class="ghost-btn">Cancel</button>
+          <button type="submit" id="saveTimeBlockBtn" class="save-btn">Save Block</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Indie Support Modal: Buy Me an Iced Coffee -->
+  <div id="coffeeModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="coffeeModalTitle">
+    <div class="modal-card coffee-modal-card">
+      <div class="modal-header">
+        <h2 id="coffeeModalTitle">🧊☕ Buy Me an Iced Coffee</h2>
+        <button id="closeCoffeeModalBtn" class="icon-btn small" type="button" aria-label="Close support modal">✕</button>
+      </div>
+      <div class="indie-modal-body">
+        <p class="indie-modal-lead">
+          Thank you so much for focusing with <strong>Mochi Pomo</strong>! ✨ Every sprint, lo-fi beat, and cozy detail here is <strong>100% free with zero paywalls</strong>.
+        </p>
+        <p class="indie-modal-sub">
+          If Mochi Pomo brightens your study sessions or workdays, you can optionally fuel late-night cozy updates with an iced coffee — zero pressure, ever!
+        </p>
+
+        <div id="coffeeQrCard" class="coffee-qr-card" hidden>
+          <img id="coffeeQrImg" class="coffee-qr-img" src="" alt="QR code to tip an iced coffee" />
+          <span id="coffeeQrCaption" class="coffee-qr-caption">Scan to tip an iced coffee 🧊☕</span>
+        </div>
+
+        <div class="coffee-cta-stack">
+          <a id="coffeeCtaLink" class="save-btn coffee-cta-btn" href="https://ko-fi.com/brexiemochipomo22" target="_blank" rel="noopener noreferrer">
+            ☕ Treat Brexie on Ko-fi
+          </a>
+          <span id="coffeeSoonNote" class="indie-soon-note" hidden>
+            Tip jar link coming soon — thanks for the cozy vibes! ✨
+          </span>
+          <button id="dismissCoffeeBtn" class="ghost-btn coffee-later-btn" type="button">
+            Maybe later, back to focusing 🍓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy & Offline-First Modal -->
+  <div id="privacyModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal-card privacy-modal-card">
+      <div class="modal-header">
+        <h2 id="privacyModalTitle">🔒 Privacy &amp; Offline-First</h2>
+        <button id="closePrivacyModalBtn" class="icon-btn small" type="button" aria-label="Close privacy modal">✕</button>
+      </div>
+      <div class="indie-modal-body">
+        <p class="indie-modal-lead">
+          Your focus space belongs strictly to <strong>you</strong>. Mochi Pomo is built to be calm, private, and completely self-contained.
+        </p>
+        <ul class="privacy-list">
+          <li>
+            <span class="privacy-icon" aria-hidden="true">🫧</span>
+            <div>
+              <strong>Zero Accounts, Zero Sign-Ups</strong>
+              <p>No emails, passwords, or logins required — just open and start focusing.</p>
+            </div>
+          </li>
+          <li>
+            <span class="privacy-icon" aria-hidden="true">🛡️</span>
+            <div>
+              <strong>Zero Tracking &amp; Zero Ads</strong>
+              <p>No analytics scripts, ad trackers, or sneaky background telemetry ever leave your browser.</p>
+            </div>
+          </li>
+          <li>
+            <span class="privacy-icon" aria-hidden="true">💾</span>
+            <div>
+              <strong>100% Local &amp; Offline-First</strong>
+              <p>All tasks, planner schedules, countdowns, wardrobe unlocks, scores, and clock settings live strictly in your browser's <code>localStorage</code>.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="privacy-actions">
+          <button id="privacyOpenSettingsBtn" class="save-btn" type="button">
+            💾 Open Settings → Export JSON
+          </button>
+          <button id="closePrivacyDoneBtn" class="ghost-btn" type="button">Got it!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Exit Zen Pill (visible only in Pure Focus / Zen Mode) -->
+  <button id="exitZenBtn" class="exit-zen-pill" type="button" hidden aria-label="Exit Pure Focus Zen Mode">
+    <span aria-hidden="true">✕</span>
+    <span>Exit Zen (Esc)</span>
+  </button>
+
+  <!-- Non-Intrusive Edge Easter Egg Layer (pointer-events strictly on sprites!) -->
+  <div id="easterEggLayer" class="easter-egg-layer" aria-hidden="false">
+    <!-- 1. Sneaky Street Cat (Bottom-Right Corner Edge Peek) -->
+    <button id="eeSneakyCat" class="ee-sprite ee-sneaky-cat" type="button" hidden aria-label="Feed sneaky peeking street cat">
+      <span class="ee-cat-tuna" aria-hidden="true">🐟</span>
+      <span class="ee-cat-hearts" aria-hidden="true">💕</span>
+      <svg viewBox="0 0 72 52" width="66" height="48" aria-hidden="true">
+        <polygon points="14,24 18,6 30,18" fill="#f7a663" stroke="#d97b38" stroke-width="1.4" stroke-linejoin="round" />
+        <polygon points="17,22 20,12 27,19" fill="#ffd1dc" />
+        <polygon points="58,24 54,6 42,18" fill="#f7a663" stroke="#d97b38" stroke-width="1.4" stroke-linejoin="round" />
+        <polygon points="55,22 52,12 45,19" fill="#ffd1dc" />
+        <ellipse cx="36" cy="36" rx="26" ry="20" fill="#f7a663" stroke="#d97b38" stroke-width="1.4" />
+        <path d="M32 20 L32 26 M36 19 L36 26 M40 20 L40 26" stroke="#d97b38" stroke-width="2" stroke-linecap="round" />
+        <circle cx="26" cy="34" r="3.4" fill="#3b241d" />
+        <circle cx="25" cy="32.8" r="1.2" fill="#ffffff" />
+        <circle cx="46" cy="34" r="3.4" fill="#3b241d" />
+        <circle cx="45" cy="32.8" r="1.2" fill="#ffffff" />
+        <ellipse cx="20" cy="39" rx="4" ry="2.2" fill="rgba(255, 110, 145, 0.45)" />
+        <ellipse cx="52" cy="39" rx="4" ry="2.2" fill="rgba(255, 110, 145, 0.45)" />
+        <polygon points="34,37 38,37 36,39.5" fill="#ff7d99" />
+        <path d="M32 41 Q34 43.5 36 41 Q38 43.5 40 41" stroke="#3b241d" stroke-width="1.8" stroke-linecap="round" fill="none" />
+        <ellipse cx="18" cy="49" rx="6" ry="3.8" fill="#fff3e2" />
+        <ellipse cx="54" cy="49" rx="6" ry="3.8" fill="#fff3e2" />
+      </svg>
+    </button>
+
+    <!-- 2. Rare Shooting Comet (Top Sky Streak) -->
+    <button id="eeComet" class="ee-sprite ee-comet" type="button" hidden aria-label="Catch rare shooting comet for a Cosmic Wish">
+      <span class="comet-tail" aria-hidden="true"></span>
+      <span class="comet-head" aria-hidden="true">☄️</span>
+    </button>
+
+    <!-- 4. Neon Purple Speedster (Rare Bottom-Edge Zip) -->
+    <button id="eeSpeedster" class="ee-sprite ee-speedster" type="button" hidden aria-label="Click Neon Purple Speedster for Fastest Lap">
+      <span class="speedster-trail" aria-hidden="true"></span>
+      <span class="speedster-car" aria-hidden="true">🏎️</span>
+    </button>
+  </div>
+
+  <!-- Cozy Floating Toast -->
+  <div id="cozyToast" class="cozy-toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="./lofi.js"></script>
+  <script src="./app.js"></script>
+  <script src="./games.js"></script>
+  <script src="./planner.js"></script>
+  <script src="./easter-eggs.js"></script>
+  <script src="./world-clock.js"></script>
+  <script src="./site-meta.js"></script>
+</body>
+</html>
