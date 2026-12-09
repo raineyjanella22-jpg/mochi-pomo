@@ -60,6 +60,31 @@
     holidayVillain: './assets/mochi-holiday-villain.png',
     goldenCrown: './assets/mochi-golden-crown.png',
     purpleSpeedster: './assets/mochi-purple-speedster.png',
+    coquetteBow: './assets/mochi-coquette-bow.png',
+    sailorCollar: './assets/mochi-sailor-collar.png',
+    stargazerHelmet: './assets/mochi-stargazer-helmet.png',
+    reindeerAntlers: './assets/mochi-reindeer-antlers.png',
+    cozyScarf: './assets/mochi-cozy-scarf.png',
+    hollyBow: './assets/mochi-holly-bow.png',
+    winterEarmuffs: './assets/mochi-winter-earmuffs.png',
+  };
+
+  const OUTFIT_SPRITE_MAP = {
+    default: MASCOT_SPRITES.base,
+    ribbon: MASCOT_SPRITES.coquetteBow,
+    sailor: MASCOT_SPRITES.sailorCollar,
+    stargazer: MASCOT_SPRITES.stargazerHelmet,
+    villain: MASCOT_SPRITES.holidayVillain,
+  };
+
+  const STYLE_SPRITE_MAP = {
+    santa: MASCOT_SPRITES.holidayVillain,
+    reindeer: MASCOT_SPRITES.reindeerAntlers,
+    scarf: MASCOT_SPRITES.cozyScarf,
+    holly: MASCOT_SPRITES.hollyBow,
+    earmuffs: MASCOT_SPRITES.winterEarmuffs,
+    speedster: MASCOT_SPRITES.purpleSpeedster,
+    crown: MASCOT_SPRITES.goldenCrown,
   };
 
   const CALICO_CAT_SPRITE = './assets/cat-tuna-tin.png';
@@ -2146,13 +2171,15 @@
 
   function resolveMascotSprite() {
     if (mascotSpriteFailed) return null;
-    if (holidayStyle === 'crown') return MASCOT_SPRITES.goldenCrown;
-    if (['ribbon', 'sailor', 'stargazer'].includes(wardrobeState.equipped)) return null;
-    if (['reindeer', 'scarf', 'holly', 'earmuffs'].includes(holidayStyle)) return null;
-    if (holidayStyle === 'speedster') return MASCOT_SPRITES.purpleSpeedster;
-    if (wardrobeState.equipped === 'villain' || holidayStyle === 'santa') {
-      return MASCOT_SPRITES.holidayVillain;
+    // 1. Mochi Style Wardrobe accessories (explicitly chosen)
+    if (holidayStyle !== 'plain' && STYLE_SPRITE_MAP[holidayStyle]) {
+      return STYLE_SPRITE_MAP[holidayStyle];
     }
+    // 2. Dress to Impress equipped outfit (non-default)
+    if (wardrobeState.equipped !== 'default' && OUTFIT_SPRITE_MAP[wardrobeState.equipped]) {
+      return OUTFIT_SPRITE_MAP[wardrobeState.equipped];
+    }
+    // 3. Theme-aware default illustrated mascot
     if (currentVibe === 'purple-sector') return MASCOT_SPRITES.purpleSpeedster;
     if (currentVibe === 'holiday') return MASCOT_SPRITES.holidayVillain;
     return MASCOT_SPRITES.base;
@@ -2180,8 +2207,8 @@
     holidayStyle = valid.includes(styleId) ? styleId : 'plain';
     mascotStage.setAttribute('data-holiday-style', holidayStyle);
 
-    // If putting on a style accessory while wearing an incompatible Dress-to-Impress helmet/hat, gently reset outfit to Classic Sprout so they never collide visually
-    if (holidayStyle !== 'plain' && ['ribbon', 'sailor', 'stargazer'].includes(wardrobeState.equipped)) {
+    // If putting on a Style Wardrobe accessory, gently reset Dress-to-Impress outfit to Classic Sprout so the chosen style renders cleanly
+    if (holidayStyle !== 'plain' && wardrobeState.equipped !== 'default') {
       wardrobeState.equipped = 'default';
       saveWardrobeState();
       applyEquippedOutfit(false);
@@ -2557,10 +2584,11 @@
 
       const icon = document.createElement('div');
       icon.className = 'outfit-emoji';
-      if (outfit.id === 'default' || outfit.id === 'villain') {
+      const spriteSrc = OUTFIT_SPRITE_MAP[outfit.id];
+      if (spriteSrc) {
         const thumb = document.createElement('img');
         thumb.className = 'outfit-sprite-thumb';
-        thumb.src = outfit.id === 'villain' ? MASCOT_SPRITES.holidayVillain : MASCOT_SPRITES.base;
+        thumb.src = spriteSrc;
         thumb.alt = outfit.name;
         thumb.decoding = 'async';
         thumb.onerror = () => {
@@ -2594,6 +2622,9 @@
 
       btn.addEventListener('click', () => {
         if (!unlocked) return;
+        if (holidayStyle !== 'plain') {
+          applyHolidayStyle('plain', true, false);
+        }
         wardrobeState.equipped = outfit.id;
         saveWardrobeState();
         applyEquippedOutfit(true);

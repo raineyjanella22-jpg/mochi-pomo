@@ -5,7 +5,7 @@
 
 const SITE_CONFIG = {
   // Subtle credit shown in the cozy footer
-  creatorCredit: 'Crafted with ☕ & ✨ by Brexie · v1.4',
+  creatorCredit: 'Crafted with ☕ & ✨ by Brexie · v1.5',
 
   // Live Ko-fi support link (opens in a new tab with rel="noopener noreferrer")
   kofiUrl: 'https://ko-fi.com/brexiemochipomo22',

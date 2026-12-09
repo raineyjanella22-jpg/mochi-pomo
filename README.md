@@ -29,4 +29,4 @@ A cozy, offline-first Pomodoro focus workspace with custom illustrated Mochi war
 
 ---
 
-*Crafted with ☕ & ✨ by Brexie · v1.4*
+*Crafted with ☕ & ✨ by Brexie · v1.5*

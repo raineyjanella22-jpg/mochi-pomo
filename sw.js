@@ -2,7 +2,7 @@
    Mochi Pomo — Offline PWA Service Worker
    ============================================================ */
 
-const CACHE_NAME = 'mochi-pomo-v15';
+const CACHE_NAME = 'mochi-pomo-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,6 +21,13 @@ const CORE_ASSETS = [
   './assets/mochi-holiday-villain.png',
   './assets/mochi-golden-crown.png',
   './assets/mochi-purple-speedster.png',
+  './assets/mochi-coquette-bow.png',
+  './assets/mochi-sailor-collar.png',
+  './assets/mochi-stargazer-helmet.png',
+  './assets/mochi-reindeer-antlers.png',
+  './assets/mochi-cozy-scarf.png',
+  './assets/mochi-holly-bow.png',
+  './assets/mochi-winter-earmuffs.png',
   './assets/cat-tuna-tin.png',
   './icons/icon.svg',
   './icons/icon-192.png',
