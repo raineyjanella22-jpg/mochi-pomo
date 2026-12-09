@@ -2171,7 +2171,7 @@
 
   function resolveMascotSprite() {
     if (mascotSpriteFailed) return null;
-    // 1. Mochi Style Wardrobe accessories (explicitly chosen)
+    // 1. Mochi Style Wardrobe accessory (non-plain)
     if (holidayStyle !== 'plain' && STYLE_SPRITE_MAP[holidayStyle]) {
       return STYLE_SPRITE_MAP[holidayStyle];
     }
@@ -2179,9 +2179,7 @@
     if (wardrobeState.equipped !== 'default' && OUTFIT_SPRITE_MAP[wardrobeState.equipped]) {
       return OUTFIT_SPRITE_MAP[wardrobeState.equipped];
     }
-    // 3. Theme-aware default illustrated mascot
-    if (currentVibe === 'purple-sector') return MASCOT_SPRITES.purpleSpeedster;
-    if (currentVibe === 'holiday') return MASCOT_SPRITES.holidayVillain;
+    // 3. Classic Plain / Classic Sprout always renders mochi-base.png with zero theme overrides
     return MASCOT_SPRITES.base;
   }
 
@@ -2202,13 +2200,21 @@
     }
   }
 
-  function applyHolidayStyle(styleId, persist = true, showQuip = false) {
+  function applyHolidayStyle(styleId, persist = true, showQuip = false, fromStylePick = false) {
     const valid = ['plain', 'santa', 'reindeer', 'scarf', 'holly', 'earmuffs', 'speedster', 'crown'];
     holidayStyle = valid.includes(styleId) ? styleId : 'plain';
     mascotStage.setAttribute('data-holiday-style', holidayStyle);
 
-    // If putting on a Style Wardrobe accessory, gently reset Dress-to-Impress outfit to Classic Sprout so the chosen style renders cleanly
-    if (holidayStyle !== 'plain' && wardrobeState.equipped !== 'default') {
+    // Selecting any Style Wardrobe item (including Classic Plain) clears any active Dress-to-Impress outfit & Mastermind aura so the latest user pick always wins
+    if (fromStylePick) {
+      mascotStage.classList.remove('mastermind-active');
+      if (wardrobeState.equipped !== 'default') {
+        wardrobeState.equipped = 'default';
+        saveWardrobeState();
+        applyEquippedOutfit(false);
+        syncWardrobeUI();
+      }
+    } else if (holidayStyle !== 'plain' && wardrobeState.equipped !== 'default') {
       wardrobeState.equipped = 'default';
       saveWardrobeState();
       applyEquippedOutfit(false);
@@ -2622,8 +2628,9 @@
 
       btn.addEventListener('click', () => {
         if (!unlocked) return;
+        mascotStage.classList.remove('mastermind-active');
         if (holidayStyle !== 'plain') {
-          applyHolidayStyle('plain', true, false);
+          applyHolidayStyle('plain', true, false, false);
         }
         wardrobeState.equipped = outfit.id;
         saveWardrobeState();
@@ -3892,7 +3899,7 @@
 
   holidayStyleChips.forEach((chip) => {
     chip.addEventListener('click', () => {
-      applyHolidayStyle(chip.dataset.hstyle, true, true);
+      applyHolidayStyle(chip.dataset.hstyle, true, true, true);
       playSoftClick(760);
     });
   });
@@ -4073,7 +4080,7 @@
     unlockMysteryCrown: (equipNow = false) => {
       const chip = document.getElementById('crownStyleChip');
       if (chip) chip.hidden = false;
-      if (equipNow) applyHolidayStyle('crown', true, true);
+      if (equipNow) applyHolidayStyle('crown', true, true, true);
     },
     closeSettingsIfOpen: () => {
       if (!settingsModal.hidden) closeSettings();
